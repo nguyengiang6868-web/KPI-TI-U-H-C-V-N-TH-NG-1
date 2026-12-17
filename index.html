@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phần mềm Đánh giá & Xếp loại Viên chức trường Tiểu học Vạn Thắng</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --info: #0369a1;
+      --info-bg: #e0f2fe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+    .login-card { background: var(--card); width: 100%; max-width: 500px; border-radius: 16px; padding: 32px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .login-card h1 { font-size: 22px; color: var(--primary); margin-bottom: 6px; text-align: center; }
+    .login-card p.sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; transition: border 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-block { width: 100%; }
+    .demo-accounts { margin-top: 20px; padding: 12px; background: #f8fafc; border-radius: 8px; font-size: 12px; color: var(--muted); border: 1px dashed var(--border); }
+    .demo-accounts div { margin-top: 4px; }
+
+    /* Layout */
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 38px; height: 38px; background: var(--primary); color: #fff; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+    .brand-title { font-weight: 700; font-size: 16px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .user-info { display: flex; align-items: center; gap: 12px; font-size: 13px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-bgh { background: var(--danger-bg); color: var(--danger); }
+    .badge-tt { background: var(--warning-bg); color: var(--warning); }
+    .badge-gv { background: var(--info-bg); color: var(--info); }
+    .badge-xs { background: var(--success-bg); color: var(--success); }
+    .badge-tot { background: var(--info-bg); color: var(--info); }
+    .badge-ht { background: var(--warning-bg); color: var(--warning); }
+    .badge-kht { background: var(--danger-bg); color: var(--danger); }
+
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 16px 40px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 16px; border: 1px solid var(--border); background: #fff; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .card-title { font-size: 17px; font-weight: 700; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--text); margin-top: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+    .input-score { width: 70px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; text-align: center; font-weight: 600; }
+    .input-link { width: 100%; min-width: 180px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .filter-bar input, .filter-bar select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 100; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 860px; max-height: 90vh; overflow-y: auto; padding: 24px; }
+
+    @media print {
+      .no-print, .topbar, .tabs, .filter-bar, .btn { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .print-header { display: block !important; text-align: center; margin-bottom: 20px; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <h1>Hệ thống Đánh giá KPI</h1>
+      <p class="sub">Danh sách thực tế: 80 Cán bộ, Giáo viên, Nhân viên</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Chọn nhanh tài khoản hoặc nhập mã nhân sự</label>
+          <select id="quickUserSelect" style="margin-bottom:8px;">
+            <option value="">-- Chọn nhanh họ tên để điền mã --</option>
+          </select>
+          <input type="text" id="loginUser" placeholder="VD: nv001, nv006, nv046..." required />
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu</label>
+          <input type="password" id="loginPass" placeholder="Nhập mật khẩu do Quản trị viên cấp" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Đăng nhập hệ thống</button>
+      </form>
+      <div class="demo-accounts">
+        <strong>Tài khoản phân quyền (Dùng mật khẩu do Quản trị viên cấp):</strong>
+        <div>• <b>BGH:</b> <code>nv001</code> (Đoàn Thị Thu - HT), <code>nv002</code> (Hoàng Văn Năm - PHT), <code>nv003</code> (Đinh Thị Phương Loan - PHT)</div>
+        <div>• <b>Tổ trưởng/Tổ phó (duyệt theo tổ):</b> Tổ 1 (<code>nv006</code>, <code>nv010</code>), Tổ 2 (<code>nv022</code>, <code>nv017</code>), Tổ 3 (<code>nv038</code>, <code>nv033</code>), Tổ 4 (<code>nv049</code>, <code>nv051</code>), Tổ 5 (<code>nv066</code>, <code>nv060</code>), VP (<code>nv075</code>)</div>
+        <div>• <b>Giáo viên/NV (<code>nv001</code>–<code>nv080</code> trừ <code>nv048</code>):</b> Đăng nhập bằng mật khẩu do Quản trị viên cấp (không được tự ý thay đổi)</div>
+        <div>• <b>Quản trị viên (Nguyễn Trường Giang - <code>nv048</code>):</b> Quản lý, cấp và cập nhật mật khẩu toàn hệ thống</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN CHÍNH -->
+  <div id="appScreen" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">KPI</div>
+        <div>
+          <div class="brand-title">Phần mềm Đánh giá & Xếp loại Viên chức trường Tiểu học Vạn Thắng</div>
+          <div class="brand-sub">Danh sách chính thức: 80 nhân sự | 7 Tổ (BGH, Tổ 1–5, Văn phòng)</div>
+          <div class="brand-sub">Quản trị viên: Nguyễn Trường Giang</div>
+        </div>
+      </div>
+      <div class="user-info">
+        <select id="periodSelect" title="Chọn kỳ đánh giá" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-weight:600;">
+          <option value="Thang_09_2026">Tháng 9/2026</option>
+          <option value="Thang_10_2026">Tháng 10/2026</option>
+          <option value="Thang_11_2026">Tháng 11/2026</option>
+          <option value="Thang_12_2026" selected>Tháng 12/2026</option>
+          <option value="Thang_01_2027">Tháng 1/2027</option>
+          <option value="Thang_02_2027">Tháng 2/2027</option>
+          <option value="Thang_03_2027">Tháng 3/2027</option>
+          <option value="Thang_04_2027">Tháng 4/2027</option>
+          <option value="Thang_05_2027">Tháng 5/2027</option>
+          <option value="Quy_I_2026">Quý I/2026</option>
+          <option value="Quy_II_2026">Quý II/2026</option>
+          <option value="Quy_III_2026">Quý III/2026</option>
+          <option value="Quy_IV_2026">Quý IV/2026</option>
+          <option value="Hoc_ky_II_2027">Học kỳ II/2027</option>
+          <option value="Nam_2026">Năm học 2026</option>
+        </select>
+        <span id="currentUserDisplay"></span>
+        <button class="btn btn-outline btn-sm hidden" id="managePassBtn" onclick="openPassManagerModal()">🔐 Cấp MK người dùng</button>
+        <button class="btn btn-outline btn-sm hidden" id="changeAdminPassBtn" onclick="changeAdminPassword()">🔑 Đổi MK Admin</button>
+        <button class="btn btn-outline btn-sm" onclick="logout()">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="tabs no-print" id="navTabs">
+        <button class="tab-btn active" data-tab="self">📝 Tự đánh giá & Minh chứng</button>
+        <button class="tab-btn" data-tab="peer">🤝 Đánh giá chéo đồng nghiệp</button>
+        <button class="tab-btn" data-tab="review" id="tabReviewBtn">✅ Tổ trưởng / BGH Duyệt</button>
+        <button class="tab-btn" data-tab="summary" id="tabSummaryBtn">📊 Tổng hợp & Xếp loại (80 người)</button>
+      </div>
+
+      <!-- TAB 1: TỰ ĐÁNH GIÁ -->
+      <section id="tab-self" class="tab-panel">
+        <div class="print-header">
+          <h2>PHIẾU TỰ ĐÁNH GIÁ, XẾP LOẠI VIÊN CHỨC</h2>
+          <p id="printMeta"></p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Phiếu tự chấm KPI cá nhân (<span id="selfPeriodLabel"></span>)</div>
+              <p style="font-size:13px;color:var(--muted);" id="selfStatusLabel">Trạng thái: Chưa nộp</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ In phiếu</button>
+              <button class="btn btn-primary btn-sm" onclick="saveSelfEvaluation()">💾 Lưu & Gửi duyệt</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:45px;">STT</th>
+                  <th>Tiêu chí đánh giá</th>
+                  <th style="width:90px;text-align:center;">Điểm tối đa</th>
+                  <th style="width:100px;text-align:center;">Tự chấm</th>
+                  <th style="width:240px;">Link minh chứng (Google Drive / Ảnh)</th>
+                  <th style="width:100px;text-align:center;">Điểm Tổ/BGH</th>
+                </tr>
+              </thead>
+              <tbody id="selfCriteriaBody"></tbody>
+              <tfoot>
+                <tr style="background:#f8fafc;font-weight:700;">
+                  <td colspan="2" style="text-align:right;">TỔNG ĐIỂM:</td>
+                  <td style="text-align:center;">100</td>
+                  <td style="text-align:center;color:var(--primary);font-size:16px;" id="selfTotalScore">0</td>
+                  <td id="selfRankBadge"></td>
+                  <td style="text-align:center;color:var(--success);font-size:16px;" id="selfApprovedTotal">-</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="form-group" style="margin-top:16px;">
+            <label>Tự nhận xét, đề xuất của cá nhân:</label>
+            <textarea id="selfNote" rows="2" placeholder="Nhập ưu điểm, hạn chế hoặc kiến nghị..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ĐÁNH GIÁ CHÉO -->
+      <section id="tab-peer" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Đánh giá chéo đồng nghiệp (<span id="peerPeriodLabel"></span>)</div>
+          </div>
+          <form id="peerForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px;">
+            <div class="form-group" style="margin:0;">
+              <label>Chọn đồng nghiệp cần đánh giá</label>
+              <select id="peerTarget" required></select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Điểm phối hợp, đoàn kết (Tối đa 10)</label>
+              <input type="number" id="peerScore" min="0" max="10" value="9" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Góp ý xây dựng</label>
+              <input type="text" id="peerComment" placeholder="Nhận xét tinh thần phối hợp..." required />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn btn-primary btn-block">Gửi đánh giá chéo</button>
+            </div>
+          </form>
+
+          <h4 style="margin-bottom:10px;font-size:14px;">Lịch sử bạn đã đánh giá trong kỳ:</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Đồng nghiệp</th>
+                  <th>Tổ</th>
+                  <th>Chức vụ / Ghi chú</th>
+                  <th>Điểm phối hợp</th>
+                  <th>Góp ý</th>
+                </tr>
+              </thead>
+              <tbody id="peerHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TỔ TRƯỞNG / BGH DUYỆT -->
+      <section id="tab-review" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Duyệt phiếu & Chấm điểm (<span id="reviewScopeLabel"></span>)</div>
+              <p style="font-size:13px;color:var(--muted);" id="reviewStatsSub">Đối chiếu minh chứng và chốt điểm cho từng cán bộ, giáo viên, nhân viên.</p>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="reviewSearch" placeholder="Tìm tên hoặc mã NV..." />
+            <select id="reviewDeptFilter"></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>STT / Mã</th>
+                  <th>Họ và tên</th>
+                  <th>Tổ</th>
+                  <th>Ghi chú / Lớp</th>
+                  <th>Tự chấm</th>
+                  <th>Điểm Tổ</th>
+                  <th>BGH chốt</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="reviewTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TỔNG HỢP & XẾP LOẠI -->
+      <section id="tab-summary" class="tab-panel hidden">
+        <div class="stats-grid" id="summaryStats"></div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Bảng tổng hợp xếp loại toàn trường (<span id="summaryPeriodLabel"></span>)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-success btn-sm" onclick="exportCSV()">📥 Xuất file Excel (CSV)</button>
+              <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ In báo cáo</button>
+              <button class="btn btn-outline btn-sm hidden" id="clearDataBtn" onclick="clearAllData()">🔄 Xóa dữ liệu chấm</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="summarySearch" placeholder="Tìm họ tên / mã NV..." />
+            <select id="summaryDeptFilter"></select>
+            <select id="summaryRankFilter">
+              <option value="">-- Tất cả xếp loại --</option>
+              <option value="Xuất sắc">Hoàn thành xuất sắc</option>
+              <option value="Tốt">Hoàn thành tốt</option>
+              <option value="Hoàn thành">Hoàn thành nhiệm vụ</option>
+              <option value="Không hoàn thành">Không hoàn thành</option>
+              <option value="Chưa đánh giá">Chưa đánh giá</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>STT / Mã</th>
+                  <th>Họ và tên</th>
+                  <th>Năm sinh</th>
+                  <th>Tổ</th>
+                  <th>Ghi chú / Lớp</th>
+                  <th style="text-align:center;">Tự chấm</th>
+                  <th style="text-align:center;">Điểm chốt</th>
+                  <th style="text-align:center;">Chéo TB</th>
+                  <th>Xếp loại</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CHẤM DUYỆT CHI TIẾT -->
+  <div id="reviewModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="modalUserTitle">Duyệt phiếu</div>
+          <p style="font-size:13px;color:var(--muted);" id="modalUserMeta"></p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">✕ Đóng</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiêu chí</th>
+              <th style="text-align:center;">Tối đa</th>
+              <th style="text-align:center;">Tự chấm</th>
+              <th>Minh chứng</th>
+              <th style="text-align:center;">Chấm duyệt</th>
+            </tr>
+          </thead>
+          <tbody id="modalCriteriaBody"></tbody>
+        </table>
+      </div>
+      <div class="form-group" style="margin-top:14px;">
+        <label>Nhận xét của Tổ trưởng / BGH:</label>
+        <textarea id="modalComment" rows="2"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
+        <button class="btn btn-success" onclick="saveReviewDecision()">✅ Lưu & Xác nhận điểm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QUẢN TRỊ MẬT KHẨU (CHỈ ADMIN) -->
+  <div id="passManagerModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🔐 Quản lý & Cấp mật khẩu (nv001–nv080)</div>
+          <p style="font-size:13px;color:var(--muted);">Chỉ Quản trị viên (nv048) mới có quyền cấp hoặc đổi mật khẩu. Người dùng khác không được tự ý thay đổi.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closePassManagerModal()">✕ Đóng</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="passSearch" placeholder="Tìm họ tên hoặc mã NV..." oninput="renderPassManagerTable()" />
+        <button class="btn btn-primary btn-sm" onclick="issueAllDefaultPass()">Cấp MK chung cho toàn bộ (trừ nv048)</button>
+      </div>
+      <div class="table-wrap" style="max-height:420px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>STT / Mã</th>
+              <th>Họ và tên</th>
+              <th>Tổ</th>
+              <th>Mật khẩu hiện tại</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="passManagerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const REAL_STAFF = [
+  {
+    "id": "nv001",
+    "stt": 1,
+    "name": "Đoàn Thị Thu",
+    "dob": "17/05/1974",
+    "dept": "BGH",
+    "title": "Hiệu trưởng",
+    "role": "BGH",
+    "pass": "123"
+  },
+  {
+    "id": "nv002",
+    "stt": 2,
+    "name": "Hoàng Văn Năm",
+    "dob": "12/02/1979",
+    "dept": "BGH",
+    "title": "Phó hiệu trưởng",
+    "role": "BGH",
+    "pass": "123"
+  },
+  {
+    "id": "nv003",
+    "stt": 3,
+    "name": "Đinh Thị Phương Loan",
+    "dob": "03/08/1977",
+    "dept": "BGH",
+    "title": "Phó hiệu trưởng",
+    "role": "BGH",
+    "pass": "123"
+  },
+  {
+    "id": "nv004",
+    "stt": 4,
+    "name": "Ngô Thị Hoài Thanh",
+    "dob": "08/01/1979",
+    "dept": "Tổ 1",
+    "title": "Chủ nhiệm lớp 1A1",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv005",
+    "stt": 5,
+    "name": "Võ Thị Phương",
+    "dob": "28/01/1970",
+    "dept": "Tổ 1",
+    "title": "Chủ nhiệm lớp 1A2",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv006",
+    "stt": 6,
+    "name": "Bùi Thị Chiên",
+    "dob": "11/08/1980",
+    "dept": "Tổ 1",
+    "title": "Tổ trưởng Tổ 1 - Chủ nhiệm lớp 1A3",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv007",
+    "stt": 7,
+    "name": "Trần Thị Nghị",
+    "dob": "02/07/1970",
+    "dept": "Tổ 1",
+    "title": "Chủ nhiệm lớp 1A4",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv008",
+    "stt": 8,
+    "name": "Đỗ Hoàng Lan Hương",
+    "dob": "24/10/1977",
+    "dept": "Tổ 1",
+    "title": "Chủ nhiệm lớp 1A5",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv009",
+    "stt": 9,
+    "name": "Mai Thị Nghi Kiên",
+    "dob": "26/08/1972",
+    "dept": "Tổ 1",
+    "title": "Chủ nhiệm lớp 1A6",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv010",
+    "stt": 10,
+    "name": "Trần Thị Chinh",
+    "dob": "11/01/1971",
+    "dept": "Tổ 1",
+    "title": "Tổ phó Tổ 1 - Chủ nhiệm lớp 1A7",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv011",
+    "stt": 11,
+    "name": "Đặng Thị Nga",
+    "dob": "20/10/1981",
+    "dept": "Tổ 1",
+    "title": "Chủ nhiệm lớp 1A8",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv012",
+    "stt": 12,
+    "name": "Phạm Thị Na",
+    "dob": "13/01/1989",
+    "dept": "Tổ 1",
+    "title": "Giáo viên GDTC",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv013",
+    "stt": 13,
+    "name": "Nguyễn Văn Hiệp",
+    "dob": "17/06/1986",
+    "dept": "Tổ 1",
+    "title": "Giáo viên GDTC",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv014",
+    "stt": 14,
+    "name": "Vũ Đình Huấn",
+    "dob": "18/05/1972",
+    "dept": "Tổ 1",
+    "title": "Giáo viên Tiếng Anh",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv015",
+    "stt": 15,
+    "name": "Lê Trọng Thọ",
+    "dob": "14/09/1972",
+    "dept": "Tổ 1",
+    "title": "Giáo viên",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv016",
+    "stt": 16,
+    "name": "Đỗ Văn Quân",
+    "dob": "21/03/1997",
+    "dept": "Tổ 1",
+    "title": "Giáo viên GDTC",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv017",
+    "stt": 17,
+    "name": "Trịnh Thị Giang",
+    "dob": "25/08/1992",
+    "dept": "Tổ 2",
+    "title": "Tổ phó Tổ 2 - Chủ nhiệm lớp 2A1",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv018",
+    "stt": 18,
+    "name": "Lê Thị Hương",
+    "dob": "25/02/1972",
+    "dept": "Tổ 2",
+    "title": "Chủ nhiệm lớp 2A2",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv019",
+    "stt": 19,
+    "name": "Đặng Tuyết Chinh",
+    "dob": "08/11/1986",
+    "dept": "Tổ 2",
+    "title": "Chủ nhiệm lớp 2A3",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv020",
+    "stt": 20,
+    "name": "Lã Thị Chung Thuỷ",
+    "dob": "12/11/1976",
+    "dept": "Tổ 2",
+    "title": "Chủ nhiệm lớp 2A4",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv021",
+    "stt": 21,
+    "name": "Nguyễn Thị Khang",
+    "dob": "05/07/1991",
+    "dept": "Tổ 2",
+    "title": "Chủ nhiệm lớp 2A5",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv022",
+    "stt": 22,
+    "name": "Trần Thị Hồng Cẩm",
+    "dob": "15/03/1973",
+    "dept": "Tổ 2",
+    "title": "Tổ trưởng tổ 2 - Chủ nhiệm lớp 2A6",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv023",
+    "stt": 23,
+    "name": "Vũ Thị Khương",
+    "dob": "19/08/1976",
+    "dept": "Tổ 2",
+    "title": "Chủ nhiệm lớp 2A7",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv024",
+    "stt": 24,
+    "name": "Nguyễn Thị Thu Phong",
+    "dob": "09/02/1972",
+    "dept": "Tổ 2",
+    "title": "Chủ nhiệm lớp 2A8",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv025",
+    "stt": 25,
+    "name": "Trần Thị Huế",
+    "dob": "13/06/1972",
+    "dept": "Tổ 2",
+    "title": "Chủ nhiệm lớp 2A9",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv026",
+    "stt": 26,
+    "name": "Trần Thị Tươi",
+    "dob": "01/03/1990",
+    "dept": "Tổ 2",
+    "title": "Giáo viên Tin học",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv027",
+    "stt": 27,
+    "name": "Hoàng Thị Thảo",
+    "dob": "30/04/1987",
+    "dept": "Tổ 2",
+    "title": "Giáo viên GDTC",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv028",
+    "stt": 28,
+    "name": "Nguyễn Thu Hương",
+    "dob": "06/08/1983",
+    "dept": "Tổ 2",
+    "title": "Giáo viên Tiếng Anh",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv029",
+    "stt": 29,
+    "name": "Nguyễn Thị Tiên Nga",
+    "dob": "15/08/1995",
+    "dept": "Tổ 2",
+    "title": "Giáo viên",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv030",
+    "stt": 30,
+    "name": "Trần Thị Hà",
+    "dob": "04/12/1980",
+    "dept": "Tổ 2",
+    "title": "Giáo viên Tiếng Anh",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv031",
+    "stt": 31,
+    "name": "Đỗ Thị Mơ",
+    "dob": "20/06/1977",
+    "dept": "Tổ 3",
+    "title": "Chủ nhiệm lớp 3A1",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv032",
+    "stt": 32,
+    "name": "Trần Phạm Mai Phương",
+    "dob": "20/09/2004",
+    "dept": "Tổ 3",
+    "title": "Chủ nhiệm lớp 3A2",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv033",
+    "stt": 33,
+    "name": "Nguyễn Thị Quỳnh",
+    "dob": "01/07/1994",
+    "dept": "Tổ 3",
+    "title": "Tổ phó tổ 3 - Chủ nhiệm lớp 3A3",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv034",
+    "stt": 34,
+    "name": "Nguyễn Thị Trang",
+    "dob": "22/04/1993",
+    "dept": "Tổ 3",
+    "title": "Chủ nhiệm lớp 3A4",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv035",
+    "stt": 35,
+    "name": "Vũ Thị Thu",
+    "dob": "11/01/1995",
+    "dept": "Tổ 3",
+    "title": "Chủ nhiệm lớp 3A5",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv036",
+    "stt": 36,
+    "name": "Nguyễn Thị Liệu",
+    "dob": "15/04/1975",
+    "dept": "Tổ 3",
+    "title": "Chủ nhiệm lớp 3A6",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv037",
+    "stt": 37,
+    "name": "Nguyễn Thị Trang",
+    "dob": "15/10/1997",
+    "dept": "Tổ 3",
+    "title": "Chủ nhiệm lớp 3A7",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv038",
+    "stt": 38,
+    "name": "Nguyễn Thị Hương",
+    "dob": "14/05/1976",
+    "dept": "Tổ 3",
+    "title": "Tổ trưởng tổ 3 - Chủ nhiệm lớp 3A8",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv039",
+    "stt": 39,
+    "name": "Nguyễn Thị Hương",
+    "dob": "10/10/1981",
+    "dept": "Tổ 3",
+    "title": "Chủ nhiệm lớp 3A9",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv040",
+    "stt": 40,
+    "name": "Đỗ Thị Ngọc Yến",
+    "dob": "14/03/1995",
+    "dept": "Tổ 3",
+    "title": "Giáo viên",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv041",
+    "stt": 41,
+    "name": "Trần Thị Nhinh",
+    "dob": "14/04/1982",
+    "dept": "Tổ 3",
+    "title": "Giáo viên Âm nhạc",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv042",
+    "stt": 42,
+    "name": "Phạm Thị Xuân",
+    "dob": "19/06/1991",
+    "dept": "Tổ 3",
+    "title": "Giáo viên GDTC",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv043",
+    "stt": 43,
+    "name": "Khiếu Thị Đắc",
+    "dob": "16/06/1968",
+    "dept": "Tổ 3",
+    "title": "Giáo viên",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv044",
+    "stt": 44,
+    "name": "Lê Thị Mơ",
+    "dob": "02/08/1988",
+    "dept": "Tổ 3",
+    "title": "Giáo viên Tin học",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv045",
+    "stt": 45,
+    "name": "Trần Thị Thủy",
+    "dob": "11/11/1977",
+    "dept": "Tổ 3",
+    "title": "Giáo viên Tiếng Anh",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv046",
+    "stt": 46,
+    "name": "Phạm Văn Hiếu",
+    "dob": "22/08/1982",
+    "dept": "Tổ 4",
+    "title": "Chủ nhiệm lớp 4A1",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv047",
+    "stt": 47,
+    "name": "Phạm Thị Ngoan",
+    "dob": "20/04/1985",
+    "dept": "Tổ 4",
+    "title": "Chủ nhiệm lớp 4A2",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv048",
+    "stt": 48,
+    "name": "Nguyễn Trường Giang",
+    "dob": "22/06/1980",
+    "dept": "Tổ 4",
+    "title": "Quản trị viên - Chủ nhiệm lớp 4A3",
+    "role": "ADMIN",
+    "pass": "Giang@2026"
+  },
+  {
+    "id": "nv049",
+    "stt": 49,
+    "name": "Lê Thị Thu Hà",
+    "dob": "02/11/1977",
+    "dept": "Tổ 4",
+    "title": "Tổ trưởng tổ 4 - Chủ nhiệm lớp 4A4",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv050",
+    "stt": 50,
+    "name": "Lê Thị Thủy",
+    "dob": "02/01/1984",
+    "dept": "Tổ 4",
+    "title": "Chủ nhiệm lớp 4A5",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv051",
+    "stt": 51,
+    "name": "Trần Thị Hiển",
+    "dob": "23/09/1989",
+    "dept": "Tổ 4",
+    "title": "Tổ phó tổ 4 - Chủ nhiệm lớp 4A6",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv052",
+    "stt": 52,
+    "name": "Lê Thị Thơm",
+    "dob": "08/02/1976",
+    "dept": "Tổ 4",
+    "title": "Chủ nhiệm lớp 4A7",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv053",
+    "stt": 53,
+    "name": "Dương Thị Huyền",
+    "dob": "06/01/1973",
+    "dept": "Tổ 4",
+    "title": "Chủ nhiệm lớp 4A8",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv054",
+    "stt": 54,
+    "name": "Trần Thị Thu Huế",
+    "dob": "08/06/1999",
+    "dept": "Tổ 4",
+    "title": "Chủ nhiệm lớp 4A9",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv055",
+    "stt": 55,
+    "name": "Phạm Thị Nụ",
+    "dob": "07/08/1984",
+    "dept": "Tổ 4",
+    "title": "Giáo viên Mĩ thuật",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv056",
+    "stt": 56,
+    "name": "Trần Thị Hải Yến",
+    "dob": "26/09/1979",
+    "dept": "Tổ 4",
+    "title": "Giáo viên Âm nhạc",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv057",
+    "stt": 57,
+    "name": "Lê Thị Kim Oanh",
+    "dob": "28/10/1991",
+    "dept": "Tổ 4",
+    "title": "Giáo viên GDTC",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv058",
+    "stt": 58,
+    "name": "Ninh Thị Ngà",
+    "dob": "01/11/1994",
+    "dept": "Tổ 4",
+    "title": "Giáo viên Tin học",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv059",
+    "stt": 59,
+    "name": "Nguyễn Thị Vân",
+    "dob": "24/11/1994",
+    "dept": "Tổ 4",
+    "title": "Giáo viên Tiếng Anh",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv060",
+    "stt": 60,
+    "name": "Nguyễn Thị Sim",
+    "dob": "20/08/1992",
+    "dept": "Tổ 5",
+    "title": "Tổ phó tổ 5 - Chủ nhiệm lớp 5A1",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv061",
+    "stt": 61,
+    "name": "Vũ Thị Hương",
+    "dob": "28/08/1992",
+    "dept": "Tổ 5",
+    "title": "Chủ nhiệm lớp 5A2",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv062",
+    "stt": 62,
+    "name": "Phạm Thị Hà",
+    "dob": "10/11/1973",
+    "dept": "Tổ 5",
+    "title": "Chủ nhiệm lớp 5A3",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv063",
+    "stt": 63,
+    "name": "Nguyễn Thị Thu Thuỷ",
+    "dob": "02/11/1977",
+    "dept": "Tổ 5",
+    "title": "Chủ nhiệm lớp 5A4",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv064",
+    "stt": 64,
+    "name": "Lê Thị Tâm",
+    "dob": "20/01/1995",
+    "dept": "Tổ 5",
+    "title": "Chủ nhiệm lớp 5A5",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv065",
+    "stt": 65,
+    "name": "Bùi Văn Hoàng",
+    "dob": "24/06/2000",
+    "dept": "Tổ 5",
+    "title": "Chủ nhiệm lớp 5A6",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv066",
+    "stt": 66,
+    "name": "Đỗ Thị Lụa",
+    "dob": "21/11/1974",
+    "dept": "Tổ 5",
+    "title": "Tổ trưởng tổ 5 - Chủ nhiệm lớp 5A7",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv067",
+    "stt": 67,
+    "name": "Phạm Thị Lụa",
+    "dob": "25/10/1982",
+    "dept": "Tổ 5",
+    "title": "Chủ nhiệm lớp 5A8",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv068",
+    "stt": 68,
+    "name": "Nguyễn Mạnh Kỳ",
+    "dob": "20/09/1978",
+    "dept": "Tổ 5",
+    "title": "Giáo viên Âm nhạc",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv069",
+    "stt": 69,
+    "name": "Nguyễn Thị Ngân",
+    "dob": "30/10/1992",
+    "dept": "Tổ 5",
+    "title": "Giáo viên Tiếng Anh",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv070",
+    "stt": 70,
+    "name": "Nguyễn Hồng Ngọc",
+    "dob": "10/03/1996",
+    "dept": "Tổ 5",
+    "title": "Giáo viên Tiếng Anh",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv071",
+    "stt": 71,
+    "name": "Vũ Thị Ngọc",
+    "dob": "26/01/1990",
+    "dept": "Tổ 5",
+    "title": "Giáo viên Mĩ thuật",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv072",
+    "stt": 72,
+    "name": "Nguyễn Trọng Chưởng",
+    "dob": "28/10/1991",
+    "dept": "Tổ 5",
+    "title": "Giáo viên GDTC",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv073",
+    "stt": 73,
+    "name": "Nguyễn Thị Thu Phương",
+    "dob": "02/02/1989",
+    "dept": "Tổ 5",
+    "title": "Giáo viên Mĩ thuật",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv074",
+    "stt": 74,
+    "name": "Nguyễn Ngọc Minh",
+    "dob": "08/11/2004",
+    "dept": "Tổ 5",
+    "title": "Giáo viên Tiếng Anh",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv075",
+    "stt": 75,
+    "name": "Phạm Thị Tố Lan",
+    "dob": "10/06/1976",
+    "dept": "Văn phòng",
+    "title": "NV văn thư - Tổ trưởng",
+    "role": "TT",
+    "pass": "123"
+  },
+  {
+    "id": "nv076",
+    "stt": 76,
+    "name": "Nguyễn Thị Thảo",
+    "dob": "08/08/1983",
+    "dept": "Văn phòng",
+    "title": "Nhân viên Y tế",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv077",
+    "stt": 77,
+    "name": "Tống Thị Thảo",
+    "dob": "08/11/1983",
+    "dept": "Văn phòng",
+    "title": "Nhân viên Y tế",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv078",
+    "stt": 78,
+    "name": "Nguyễn Thị Xiêm",
+    "dob": "05/01/1983",
+    "dept": "Văn phòng",
+    "title": "Nhân viên Kế toán",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv079",
+    "stt": 79,
+    "name": "Mai Thị Thương Huyền",
+    "dob": "01/02/1970",
+    "dept": "Văn phòng",
+    "title": "Nhân viên Kế toán",
+    "role": "GV",
+    "pass": "123"
+  },
+  {
+    "id": "nv080",
+    "stt": 80,
+    "name": "Nguyễn Thị Thúy Hằng",
+    "dob": "04/07/1981",
+    "dept": "Văn phòng",
+    "title": "Nhân viên",
+    "role": "GV",
+    "pass": "123"
+  }
+];
+
+    const DEPTS = ['BGH', 'Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4', 'Tổ 5', 'Văn phòng'];
+
+    const CRITERIA = [
+      { id: 'TC1', group: 'I. Phẩm chất & Nội quy', name: 'Chấp hành chủ trương, đường lối, quy chế chuyên môn, đạo đức nhà giáo', max: 15 },
+      { id: 'TC2', group: 'I. Phẩm chất & Nội quy', name: 'Đoàn kết nội bộ, kỷ luật giờ giấc, tham gia đầy đủ họp/sinh hoạt tổ', max: 5 },
+      { id: 'TC3', group: 'II. Nhiệm vụ chuyên môn (KPI)', name: 'Thực hiện đúng chương trình, kế hoạch bài dạy và hồ sơ sổ sách', max: 25 },
+      { id: 'TC4', group: 'II. Nhiệm vụ chuyên môn (KPI)', name: 'Chất lượng học sinh, công tác chủ nhiệm/bộ môn và phụ đạo học sinh', max: 25 },
+      { id: 'TC5', group: 'III. Đổi mới & Chuyển đổi số', name: 'Ứng dụng CNTT/AI, làm đồ dùng dạy học, viết sáng kiến kinh nghiệm', max: 15 },
+      { id: 'TC6', group: 'IV. Công tác khác', name: 'Phối hợp phụ huynh, hoạt động ngoại khóa, hoàn thành nhiệm vụ đột xuất', max: 15 }
+    ];
+
+    const STORAGE_KEY = 'kpi_tieuhoc_v2_80';
+    const GOOGLE_SHEET_WEBAPP_URL = 'DAN_URL_UNG_DUNG_WEB_CUA_BAN_VAO_DAY';
+
+    function isCloudConfigured() {
+      return Boolean(
+        GOOGLE_SHEET_WEBAPP_URL &&
+        GOOGLE_SHEET_WEBAPP_URL.trim().startsWith('https://script.google.com/macros/s/') &&
+        !GOOGLE_SHEET_WEBAPP_URL.includes('DAN_URL_')
+      );
+    }
+
+    function pushToCloud(type, payload) {
+      if (!isCloudConfigured()) return;
+      fetch(GOOGLE_SHEET_WEBAPP_URL.trim(), {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ type, payload })
+      }).catch(() => {});
+    }
+
+    async function syncFromCloud(showNotice = false) {
+      if (!isCloudConfigured()) return;
+      try {
+        const sep = GOOGLE_SHEET_WEBAPP_URL.includes('?') ? '&' : '?';
+        const url = `${GOOGLE_SHEET_WEBAPP_URL.trim()}${sep}_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.state && typeof data.state === 'object') {
+          state = {
+            evaluations: data.state.evaluations || {},
+            peerReviews: Array.isArray(data.state.peerReviews) ? data.state.peerReviews : []
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+        if (data && data.issuedPasses && typeof data.issuedPasses === 'object') {
+          localStorage.setItem('kpi_user_passwords', JSON.stringify(data.issuedPasses));
+        }
+        if (data && typeof data.adminPass === 'string' && data.adminPass.trim()) {
+          localStorage.setItem('kpi_admin_pass_nv048', data.adminPass.trim());
+        }
+        if (currentUser) {
+          renderAll();
+        }
+        if (showNotice) {
+          showToast('Đã đồng bộ dữ liệu mới nhất từ Google Sheets!');
+        }
+      } catch (err) {
+        console.warn('Không thể đồng bộ từ Google Sheets lúc này:', err);
+      }
+    }
+    let state = { evaluations: {}, peerReviews: [] };
+    let currentUser = null;
+    let currentPeriod = 'Thang_12_2026';
+    let reviewingUserId = null;
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+        } catch (e) {
+          state = { evaluations: {}, peerReviews: [] };
+        }
+      }
+      populateQuickLogin();
+      syncFromCloud(false);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      pushToCloud('state', state);
+    }
+
+    function clearAllData() {
+      if (confirm('Bạn có chắc muốn xóa toàn bộ điểm đã chấm để bắt đầu kỳ mới? Danh sách nhân sự vẫn giữ nguyên.')) {
+        state = { evaluations: {}, peerReviews: [] };
+        saveState();
+        renderAll();
+        showToast('Đã xóa dữ liệu điểm chấm.');
+      }
+    }
+
+    function populateQuickLogin() {
+      const sel = document.getElementById('quickUserSelect');
+      sel.innerHTML = `<option value="">-- Chọn nhanh họ tên để điền mã --</option>` +
+        REAL_STAFF.map(s => `<option value="${s.id}">${s.stt}. ${s.name} (${s.id} - ${s.dept} - ${s.title})</option>`).join('');
+      sel.addEventListener('change', () => {
+        if (sel.value) document.getElementById('loginUser').value = sel.value;
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function sumObj(obj) {
+      if (!obj) return null;
+      return CRITERIA.reduce((s, c) => s + (Number(obj[c.id]) || 0), 0);
+    }
+
+    function getRank(score) {
+      if (score === null || score === undefined) return { label: 'Chưa đánh giá', cls: '' };
+      if (score >= 90) return { label: 'Xuất sắc', cls: 'badge-xs' };
+      if (score >= 75) return { label: 'Tốt', cls: 'badge-tot' };
+      if (score >= 50) return { label: 'Hoàn thành', cls: 'badge-ht' };
+      return { label: 'Không hoàn thành', cls: 'badge-kht' };
+    }
+
+    function getEvalKey(uid) {
+      return `${currentPeriod}__${uid}`;
+    }
+
+    function getPeerAvg(uid) {
+      const list = state.peerReviews.filter(p => p.period === currentPeriod && p.targetId === uid);
+      if (!list.length) return null;
+      return (list.reduce((s, p) => s + Number(p.score), 0) / list.length).toFixed(1);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('loginUser').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+      const adminPassOverride = localStorage.getItem('kpi_admin_pass_nv048');
+      const issuedPasses = JSON.parse(localStorage.getItem('kpi_user_passwords') || '{}');
+      const user = REAL_STAFF.find(s => {
+        if (s.id.toLowerCase() !== id) return false;
+        let expectedPass = s.pass;
+        if (s.id === 'nv048' && adminPassOverride) {
+          expectedPass = adminPassOverride;
+        } else if (issuedPasses[s.id]) {
+          expectedPass = issuedPasses[s.id];
+        }
+        return expectedPass === pass;
+      });
+      if (!user) {
+        alert('Sai mã nhân sự hoặc mật khẩu! Vui lòng liên hệ Quản trị viên (Nguyễn Trường Giang - nv048) để được cấp mật khẩu.');
+        return;
+      }
+      currentUser = user;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      setupUserUI();
+      renderAll();
+    });
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function setupUserUI() {
+      const roleMap = { ADMIN: ['Quản trị viên', 'badge-bgh'], BGH: ['BGH', 'badge-bgh'], TT: ['Tổ trưởng/Tổ phó', 'badge-tt'], GV: ['Giáo viên/NV', 'badge-gv'] };
+      const [rLabel, rCls] = roleMap[currentUser.role];
+      document.getElementById('currentUserDisplay').innerHTML = `
+        <strong>${currentUser.name}</strong>
+        <span class="badge ${rCls}">${rLabel} • ${currentUser.dept}</span>
+      `;
+      document.getElementById('tabReviewBtn').classList.toggle('hidden', currentUser.role === 'GV');
+      const clearBtn = document.getElementById('clearDataBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
+      const chgBtn = document.getElementById('changeAdminPassBtn');
+      if (chgBtn) chgBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
+      const mgBtn = document.getElementById('managePassBtn');
+      if (mgBtn) mgBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
+      populateFilters();
+      switchTab('self');
+    }
+
+    function populateFilters() {
+      const deptOpts = `<option value="">-- Tất cả tổ --</option>` + DEPTS.map(d => `<option value="${d}">${d}</option>`).join('');
+      document.getElementById('reviewDeptFilter').innerHTML = deptOpts;
+      document.getElementById('summaryDeptFilter').innerHTML = deptOpts;
+      if (currentUser.role === 'TT') {
+        document.getElementById('reviewDeptFilter').value = currentUser.dept;
+        document.getElementById('reviewDeptFilter').disabled = true;
+      } else {
+        document.getElementById('reviewDeptFilter').disabled = false;
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    async function switchTab(tab) {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { state = JSON.parse(saved); } catch (e) {}
+      }
+      currentPeriod = document.getElementById('periodSelect').value;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+      renderAll();
+      await syncFromCloud(false);
+    }
+
+    document.getElementById('periodSelect').addEventListener('change', async (e) => {
+      currentPeriod = e.target.value;
+      renderAll();
+      await syncFromCloud(false);
+    });
+
+    function renderAll() {
+      const periodText = document.getElementById('periodSelect').selectedOptions[0].text;
+      document.getElementById('selfPeriodLabel').textContent = periodText;
+      document.getElementById('peerPeriodLabel').textContent = periodText;
+      document.getElementById('summaryPeriodLabel').textContent = periodText;
+      document.getElementById('printMeta').textContent = `Họ và tên: ${currentUser.name} | Năm sinh: ${currentUser.dob} | Tổ: ${currentUser.dept} | Ghi chú: ${currentUser.title} | Kỳ: ${periodText}`;
+      renderSelfTab();
+      renderPeerTab();
+      if (currentUser.role !== 'GV') renderReviewTab();
+      renderSummaryTab();
+    }
+
+    function renderSelfTab() {
+      const rec = state.evaluations[getEvalKey(currentUser.id)] || { scores: {}, links: {}, note: '', status: 'Chưa nộp' };
+      document.getElementById('selfStatusLabel').textContent = `Trạng thái hiện tại: ${rec.status}`;
+      document.getElementById('selfNote').value = rec.note || '';
+
+      const approved = rec.bghScores || rec.ttScores;
+      const tbody = document.getElementById('selfCriteriaBody');
+      tbody.innerHTML = CRITERIA.map((c, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><div style="font-size:11px;color:var(--muted);">${c.group}</div><strong>${c.name}</strong></td>
+          <td style="text-align:center;">${c.max}</td>
+          <td style="text-align:center;">
+            <input type="number" class="input-score self-score-input" data-id="${c.id}" min="0" max="${c.max}" value="${rec.scores[c.id] ?? c.max}" oninput="calcSelfTotal()" />
+          </td>
+          <td>
+            <input type="text" class="input-link self-link-input" data-id="${c.id}" value="${rec.links[c.id] || ''}" placeholder="Dán link Drive / minh chứng..." />
+          </td>
+          <td style="text-align:center;font-weight:700;color:var(--success);">${approved ? (approved[c.id] ?? '-') : '-'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('selfApprovedTotal').textContent = approved ? sumObj(approved) : '-';
+      calcSelfTotal();
+    }
+
+    function calcSelfTotal() {
+      let total = 0;
+      document.querySelectorAll('.self-score-input').forEach(inp => {
+        const max = Number(inp.max);
+        let v = Number(inp.value) || 0;
+        if (v > max) { v = max; inp.value = max; }
+        if (v < 0) { v = 0; inp.value = 0; }
+        total += v;
+      });
+      document.getElementById('selfTotalScore').textContent = total;
+      const r = getRank(total);
+      document.getElementById('selfRankBadge').innerHTML = `Dự kiến: <span class="badge ${r.cls}">${r.label}</span>`;
+    }
+
+    function saveSelfEvaluation() {
+      currentPeriod = document.getElementById('periodSelect').value;
+      const scores = {};
+      const links = {};
+      document.querySelectorAll('.self-score-input').forEach(inp => scores[inp.dataset.id] = Number(inp.value) || 0);
+      document.querySelectorAll('.self-link-input').forEach(inp => links[inp.dataset.id] = inp.value.trim());
+      const key = getEvalKey(currentUser.id);
+      const old = state.evaluations[key] || {};
+      state.evaluations[key] = {
+        ...old,
+        scores,
+        links,
+        note: document.getElementById('selfNote').value.trim(),
+        updatedAt: new Date().toLocaleString('vi-VN'),
+        status: old.status === 'Đã chốt' ? 'Đã chốt' : 'Chờ duyệt'
+      };
+      saveState();
+      renderAll();
+      const periodText = document.getElementById('periodSelect').selectedOptions[0].text;
+      showToast(`Đã gửi duyệt (${periodText}) cho ${currentUser.name}!`);
+    }
+
+    function renderPeerTab() {
+      const targetSel = document.getElementById('peerTarget');
+      const peers = REAL_STAFF.filter(s => s.id !== currentUser.id);
+      targetSel.innerHTML = peers.map(p => `<option value="${p.id}">${p.name} (${p.dept} - ${p.title})</option>`).join('');
+
+      const myPeers = state.peerReviews.filter(p => p.period === currentPeriod && p.fromId === currentUser.id);
+      document.getElementById('peerHistoryBody').innerHTML = myPeers.length
+        ? myPeers.map(p => {
+            const t = REAL_STAFF.find(s => s.id === p.targetId);
+            return `<tr><td><strong>${t ? t.name : p.targetId}</strong></td><td>${t ? t.dept : ''}</td><td>${t ? t.title : ''}</td><td><strong>${p.score}/10</strong></td><td>${p.comment}</td></tr>`;
+          }).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Chưa có đánh giá chéo nào trong kỳ này.</td></tr>`;
+    }
+
+    document.getElementById('peerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const targetId = document.getElementById('peerTarget').value;
+      const score = Math.min(10, Math.max(0, Number(document.getElementById('peerScore').value) || 0));
+      const comment = document.getElementById('peerComment').value.trim();
+      state.peerReviews.push({ period: currentPeriod, fromId: currentUser.id, targetId, score, comment });
+      saveState();
+      document.getElementById('peerComment').value = '';
+      renderPeerTab();
+      renderSummaryTab();
+      showToast('Đã gửi đánh giá chéo đồng nghiệp!');
+    });
+
+    document.getElementById('reviewSearch').addEventListener('input', renderReviewTab);
+    document.getElementById('reviewDeptFilter').addEventListener('change', renderReviewTab);
+
+    function renderReviewTab() {
+      const q = document.getElementById('reviewSearch').value.toLowerCase();
+      const dept = currentUser.role === 'TT' ? currentUser.dept : document.getElementById('reviewDeptFilter').value;
+      document.getElementById('reviewScopeLabel').textContent = currentUser.role === 'TT' ? `${currentUser.dept}` : `Toàn trường (80 nhân sự)`;
+
+      const rows = REAL_STAFF.filter(s => {
+        if (dept && s.dept !== dept) return false;
+        if (q && !s.name.toLowerCase().includes(q) && !s.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const submittedCount = rows.filter(u => {
+        const r = state.evaluations[getEvalKey(u.id)];
+        return r && r.status && r.status !== 'Chưa nộp';
+      }).length;
+      const periodText = document.getElementById('periodSelect').selectedOptions[0].text;
+      const subEl = document.getElementById('reviewStatsSub');
+      if (subEl) {
+        subEl.innerHTML = `Kỳ <b>${periodText}</b>: Có <b>${submittedCount}/${rows.length}</b> nhân sự trong phạm vi đã gửi phiếu (dữ liệu lưu trên trình duyệt/máy tính hiện tại).`;
+      }
+
+      document.getElementById('reviewTableBody').innerHTML = rows.map(u => {
+        const rec = state.evaluations[getEvalKey(u.id)];
+        const selfT = rec ? sumObj(rec.scores) : '-';
+        const ttT = rec && rec.ttScores ? sumObj(rec.ttScores) : '-';
+        const bghT = rec && rec.bghScores ? sumObj(rec.bghScores) : '-';
+        const st = rec ? rec.status : 'Chưa nộp';
+        return `
+          <tr>
+            <td>${u.stt} / <code>${u.id}</code></td>
+            <td><strong>${u.name}</strong></td>
+            <td>${u.dept}</td>
+            <td>${u.title}</td>
+            <td>${selfT}</td>
+            <td>${ttT}</td>
+            <td><strong>${bghT}</strong></td>
+            <td><span class="badge ${st === 'Đã chốt' ? 'badge-xs' : st === 'Tổ đã duyệt' ? 'badge-tot' : 'badge-ht'}">${st}</span></td>
+            <td><button class="btn btn-primary btn-sm" onclick="openReviewModal('${u.id}')">Chấm / Xem</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openReviewModal(uid) {
+      reviewingUserId = uid;
+      const u = REAL_STAFF.find(s => s.id === uid);
+      const rec = state.evaluations[getEvalKey(uid)] || { scores: {}, links: {}, reviewComment: '' };
+      const existing = (currentUser.role === 'BGH' || currentUser.role === 'ADMIN') ? (rec.bghScores || rec.ttScores || rec.scores) : (rec.ttScores || rec.scores);
+
+      document.getElementById('modalUserTitle').textContent = `Duyệt phiếu: ${u.name} (${u.id})`;
+      document.getElementById('modalUserMeta').textContent = `${u.dept} • ${u.title} | Kỳ: ${currentPeriod}`;
+      document.getElementById('modalComment').value = rec.reviewComment || '';
+
+      document.getElementById('modalCriteriaBody').innerHTML = CRITERIA.map(c => {
+        const link = rec.links && rec.links[c.id];
+        return `
+          <tr>
+            <td>${c.name}</td>
+            <td style="text-align:center;">${c.max}</td>
+            <td style="text-align:center;">${rec.scores[c.id] ?? '-'}</td>
+            <td style="font-size:12px;">${link ? `<a href="${link}" target="_blank" style="color:var(--primary);">Mở minh chứng ↗</a>` : '<span style="color:var(--muted);">Không có</span>'}</td>
+            <td style="text-align:center;">
+              <input type="number" class="input-score modal-score-input" data-id="${c.id}" min="0" max="${c.max}" value="${existing[c.id] ?? rec.scores[c.id] ?? 0}" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('reviewModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('reviewModal').classList.add('hidden');
+    }
+
+    function saveReviewDecision() {
+      const key = getEvalKey(reviewingUserId);
+      const old = state.evaluations[key] || { scores: {}, links: {}, note: '' };
+      const newScores = {};
+      document.querySelectorAll('.modal-score-input').forEach(inp => {
+        newScores[inp.dataset.id] = Math.min(Number(inp.max), Math.max(0, Number(inp.value) || 0));
+      });
+      if (currentUser.role === 'BGH' || currentUser.role === 'ADMIN') {
+        old.bghScores = newScores;
+        old.status = 'Đã chốt';
+      } else {
+        old.ttScores = newScores;
+        if (old.status !== 'Đã chốt') old.status = 'Tổ đã duyệt';
+      }
+      old.reviewComment = document.getElementById('modalComment').value.trim();
+      state.evaluations[key] = old;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Đã lưu điểm duyệt thành công!');
+    }
+
+    document.getElementById('summarySearch').addEventListener('input', renderSummaryTab);
+    document.getElementById('summaryDeptFilter').addEventListener('change', renderSummaryTab);
+    document.getElementById('summaryRankFilter').addEventListener('change', renderSummaryTab);
+
+    function renderSummaryTab() {
+      const q = document.getElementById('summarySearch').value.toLowerCase();
+      const dept = document.getElementById('summaryDeptFilter').value;
+      const rankF = document.getElementById('summaryRankFilter').value;
+
+      let xs = 0, tot = 0, ht = 0, kht = 0, pending = 0;
+
+      const enriched = REAL_STAFF.map(u => {
+        const rec = state.evaluations[getEvalKey(u.id)];
+        const selfT = rec ? sumObj(rec.scores) : null;
+        const finalT = rec && (rec.bghScores || rec.ttScores) ? sumObj(rec.bghScores || rec.ttScores) : selfT;
+        const rank = getRank(finalT);
+        if (rank.label === 'Xuất sắc') xs++;
+        else if (rank.label === 'Tốt') tot++;
+        else if (rank.label === 'Hoàn thành') ht++;
+        else if (rank.label === 'Không hoàn thành') kht++;
+        else pending++;
+        return { ...u, selfT, finalT, rank, peerAvg: getPeerAvg(u.id) };
+      });
+
+      document.getElementById('summaryStats').innerHTML = `
+        <div class="stat-box"><div class="stat-label">Tổng nhân sự</div><div class="stat-val">${REAL_STAFF.length}</div></div>
+        <div class="stat-box"><div class="stat-label">Hoàn thành xuất sắc</div><div class="stat-val" style="color:var(--success);">${xs}</div></div>
+        <div class="stat-box"><div class="stat-label">Hoàn thành tốt</div><div class="stat-val" style="color:var(--info);">${tot}</div></div>
+        <div class="stat-box"><div class="stat-label">Chưa đánh giá</div><div class="stat-val" style="color:var(--muted);">${pending}</div></div>
+      `;
+
+      const filtered = enriched.filter(u => {
+        if (dept && u.dept !== dept) return false;
+        if (rankF && u.rank.label !== rankF) return false;
+        if (q && !u.name.toLowerCase().includes(q) && !u.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('summaryTableBody').innerHTML = filtered.map(u => `
+        <tr>
+          <td>${u.stt} / <code>${u.id}</code></td>
+          <td><strong>${u.name}</strong></td>
+          <td>${u.dob}</td>
+          <td>${u.dept}</td>
+          <td>${u.title}</td>
+          <td style="text-align:center;">${u.selfT ?? '-'}</td>
+          <td style="text-align:center;"><strong>${u.finalT ?? '-'}</strong></td>
+          <td style="text-align:center;">${u.peerAvg ? `${u.peerAvg}/10` : '-'}</td>
+          <td><span class="badge ${u.rank.cls}">${u.rank.label}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCSV() {
+      const headers = ['STT', 'Ma NV', 'Ho va ten', 'Nam sinh', 'To', 'Ghi chu', 'Ky danh gia', 'Diem tu cham', 'Diem chot', 'Diem cheo TB', 'Xep loai'];
+      const rows = REAL_STAFF.map(u => {
+        const rec = state.evaluations[getEvalKey(u.id)];
+        const selfT = rec ? sumObj(rec.scores) : '';
+        const finalT = rec && (rec.bghScores || rec.ttScores) ? sumObj(rec.bghScores || rec.ttScores) : selfT;
+        const rank = getRank(finalT === '' ? null : finalT).label;
+        const peer = getPeerAvg(u.id) || '';
+        return [u.stt, u.id, u.name, u.dob, u.dept, u.title, currentPeriod, selfT, finalT, peer, rank]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Tong_hop_KPI_${currentPeriod}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file Excel (CSV) thành công!');
+    }
+
+    function changeAdminPassword() {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const newPass = prompt('Nhập mật khẩu mới cho Quản trị viên (Nguyễn Trường Giang - nv048):');
+      if (!newPass || newPass.trim().length < 4) {
+        alert('Mật khẩu phải có ít nhất 4 ký tự.');
+        return;
+      }
+      const cleanPass = newPass.trim();
+      localStorage.setItem('kpi_admin_pass_nv048', cleanPass);
+      pushToCloud('adminPass', cleanPass);
+      showToast('Đã cập nhật mật khẩu Quản trị viên và đồng bộ lên Google Sheets!');
+    }
+
+    function openPassManagerModal() {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      renderPassManagerTable();
+      document.getElementById('passManagerModal').classList.remove('hidden');
+    }
+
+    function closePassManagerModal() {
+      document.getElementById('passManagerModal').classList.add('hidden');
+    }
+
+    function getIssuedPasses() {
+      return JSON.parse(localStorage.getItem('kpi_user_passwords') || '{}');
+    }
+
+    function renderPassManagerTable() {
+      const q = (document.getElementById('passSearch')?.value || '').toLowerCase();
+      const issued = getIssuedPasses();
+      const adminOverride = localStorage.getItem('kpi_admin_pass_nv048');
+      const rows = REAL_STAFF.filter(s => {
+        if (s.id === 'nv048') return false;
+        if (q && !s.name.toLowerCase().includes(q) && !s.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('passManagerBody').innerHTML = rows.map(u => {
+        const curPass = issued[u.id] || u.pass;
+        return `
+          <tr>
+            <td>${u.stt} / <code>${u.id}</code></td>
+            <td><strong>${u.name}</strong></td>
+            <td>${u.dept}</td>
+            <td><code>${curPass}</code></td>
+            <td>
+              <button class="btn btn-primary btn-sm" onclick="setSingleUserPass('${u.id}', '${u.name.replace(/'/g, "\'")}')">Cấp / Đổi MK</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setSingleUserPass(uid, uname) {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const newPass = prompt(`Nhập mật khẩu mới cấp cho ${uname} (${uid}):`);
+      if (!newPass || newPass.trim().length < 3) {
+        alert('Mật khẩu phải có ít nhất 3 ký tự.');
+        return;
+      }
+      const issued = getIssuedPasses();
+      issued[uid] = newPass.trim();
+      localStorage.setItem('kpi_user_passwords', JSON.stringify(issued));
+      pushToCloud('issuedPasses', issued);
+      renderPassManagerTable();
+      showToast(`Đã cấp mật khẩu mới cho ${uname} (${uid}) và đồng bộ lên Google Sheets!`);
+    }
+
+    function issueAllDefaultPass() {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const newPass = prompt('Nhập mật khẩu mới áp dụng cho TẤT CẢ tài khoản (nv001–nv080 trừ nv048):');
+      if (!newPass || newPass.trim().length < 3) {
+        alert('Mật khẩu phải có ít nhất 3 ký tự.');
+        return;
+      }
+      const issued = getIssuedPasses();
+      REAL_STAFF.forEach(s => {
+        if (s.id !== 'nv048') issued[s.id] = newPass.trim();
+      });
+      localStorage.setItem('kpi_user_passwords', JSON.stringify(issued));
+      pushToCloud('issuedPasses', issued);
+      renderPassManagerTable();
+      showToast('Đã cấp mật khẩu đồng loạt và đồng bộ lên Google Sheets!');
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
