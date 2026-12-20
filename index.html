@@ -5187,6 +5187,7 @@ const ADMIN_CONFIG_KEY = 'kpi_app_config_v1';
 const ADMIN_CRITERIA_KEY = 'kpi_criteria_config_v4_docx_copy';
 
 function isSuperAdmin() {
+    function isAdminUser() { return typeof isSuperAdmin === 'function' ? isSuperAdmin() : Boolean(currentUser && (currentUser.role === 'ADMIN' || currentUser.id === 'nv048')); }
   return Boolean(currentUser && (currentUser.role === 'ADMIN' || currentUser.id === 'nv048'));
 }
 
