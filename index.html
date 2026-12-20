@@ -4196,20 +4196,59 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       document.getElementById('modalUserMeta').textContent = `${u.dept} • ${u.title} | Kỳ: ${currentPeriod}`;
       document.getElementById('modalComment').value = rec.reviewComment || '';
 
-      const targetCriteria = getCriteriaForUser(u);
-      document.getElementById('modalCriteriaBody').innerHTML = targetCriteria.map(c => {
-        const link = rec.links && rec.links[c.id];
-        return `
-          <tr>
-            <td>${c.name}</td>
-            <td style="text-align:center;">${c.max}</td>
-            <td style="text-align:center;">${rec.scores[c.id] ?? '-'}</td>
-            <td style="font-size:12px;">${link ? `<a href="${link}" target="_blank" style="color:var(--primary);">Mở minh chứng ↗</a>` : '<span style="color:var(--muted);">Không có</span>'}</td>
-            <td style="text-align:center;">
-              <input type="number" class="input-score modal-score-input" data-id="${c.id}" min="0" max="${c.max}" value="${existing[c.id] ?? rec.scores[c.id] ?? 0}" />
-            </td>
-          </tr>
+      const gKey = getCriteriaGroupKey(u);
+      const rows = DOCX_CRITERIA_ROWS[gKey] || DOCX_CRITERIA_ROWS.GV_VAN_HOA;
+      const modalThead = document.querySelector('#reviewModal thead tr');
+      if (modalThead) {
+        modalThead.innerHTML = `
+          <th style="width:65px;">STT</th>
+          <th>Tiêu chí đánh giá</th>
+          <th style="width:85px;text-align:center;">Điểm tối đa</th>
+          <th style="width:85px;text-align:center;">Tự chấm</th>
+          <th style="width:140px;">Minh chứng</th>
+          <th style="width:105px;text-align:center;">${actAsBgh ? 'BGH chấm' : 'Tổ trưởng chấm'}</th>
         `;
+      }
+
+      const targetCriteria = getCriteriaForUser(u);
+      let critIdx = 0;
+
+      document.getElementById('modalCriteriaBody').innerHTML = rows.filter(r => !r.isTotal).map(r => {
+        if (r.stt === 'I' && r.isHeader) {
+          return `<tr style="background:#e2e8f0;font-weight:800;"><td><strong>I</strong></td><td><strong>${r.name}</strong></td><td style="text-align:center;"><strong>${r.max ?? ''}</strong></td><td></td><td></td><td></td></tr>`;
+        }
+        if (r.stt === 'II' && r.isHeader) {
+          return `<tr style="background:#e2e8f0;font-weight:800;"><td><strong>II</strong></td><td><strong>${r.name}</strong></td><td style="text-align:center;"><strong>${r.max ?? ''}</strong></td><td></td><td></td><td></td></tr>`;
+        }
+        if (r.isSubtotal) {
+          return `<tr style="background:#eef2ff;font-weight:800;"><td></td><td><strong>${r.name}</strong></td><td style="text-align:center;"><strong>${r.max ?? ''}</strong></td><td></td><td></td><td></td></tr>`;
+        }
+        if (r.isGroup || ['1', '2', '3', 'A', 'B', 'C', 'D'].includes(r.stt)) {
+          return `<tr style="background:#f8fafc;font-weight:700;"><td><strong>${r.stt || ''}</strong></td><td><strong>${r.name}</strong></td><td style="text-align:center;"><strong>${r.max ?? ''}</strong></td><td></td><td></td><td></td></tr>`;
+        }
+        if (r.isSub && !r.scoreable) {
+          return `<tr style="background:#f8fafc;font-weight:600;"><td>${r.stt || ''}</td><td><em>${r.name}</em></td><td style="text-align:center;">${r.max ?? ''}</td><td></td><td></td><td></td></tr>`;
+        }
+        if (r.scoreable) {
+          const cObj = targetCriteria[critIdx++] || {};
+          const cid = r.id || cObj.id || r.stt;
+          const link = rec.links && rec.links[cid];
+          const selfVal = rec.scores && rec.scores[cid] !== undefined ? rec.scores[cid] : '-';
+          const revVal = existing && existing[cid] !== undefined ? existing[cid] : (rec.scores && rec.scores[cid] !== undefined ? rec.scores[cid] : 0);
+          return `
+            <tr>
+              <td style="font-weight:600;">${r.stt || ''}</td>
+              <td>${r.name}</td>
+              <td style="text-align:center;">${r.max}</td>
+              <td style="text-align:center;">${selfVal}</td>
+              <td style="font-size:12px;">${link ? `<a href="${link}" target="_blank" style="color:var(--primary);">Mở minh chứng ↗</a>` : '<span style="color:var(--muted);">Không có</span>'}</td>
+              <td style="text-align:center;">
+                <input type="number" class="input-score modal-score-input" data-id="${cid}" min="0" max="${r.max}" value="${revVal}" />
+              </td>
+            </tr>
+          `;
+        }
+        return `<tr><td>${r.stt || ''}</td><td>${r.name}</td><td style="text-align:center;">${r.max ?? ''}</td><td></td><td></td><td></td></tr>`;
       }).join('');
 
       document.getElementById('reviewModal').classList.remove('hidden');
