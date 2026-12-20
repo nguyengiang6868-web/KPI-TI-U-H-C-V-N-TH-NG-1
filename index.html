@@ -85,7 +85,7 @@
     th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
     tr:hover td { background: #f8fafc; }
     .input-score { width: 70px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; text-align: center; font-weight: 600; }
-    .input-link { width: 100%; min-width: 180px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+    .input-link { width: 100%; min-width: 240px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
     .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
     .filter-bar input, .filter-bar select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
 
@@ -99,8 +99,22 @@
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
       .print-header { display: block !important; text-align: center; margin-bottom: 20px; }
+      .print-footer { display: block !important; }
+      table, th, td { border: 1px solid #000 !important; }
+      th { background: #fff !important; color: #000 !important; }
     }
     .print-header { display: none; }
+    .print-footer { display: none; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .ev-wrap { display: flex; gap: 4px; align-items: center; }
+    .ev-select { max-width: 110px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; background: #f8fafc; color: #334155; cursor: pointer; }
+
+
+    .th-subhint { display: block; font-size: 10px; font-weight: 400; color: var(--muted); margin-top: 2px; line-height: 1.25; }
   </style>
 </head>
 <body>
@@ -126,9 +140,9 @@
       </form>
       <div class="demo-accounts">
         <strong>Tài khoản phân quyền (Dùng mật khẩu do Quản trị viên cấp):</strong>
-        <div>• <b>BGH:</b> <code>nv001</code> (Đoàn Thị Thu - HT), <code>nv002</code> (Hoàng Văn Năm - PHT), <code>nv003</code> (Đinh Thị Phương Loan - PHT)</div>
+        <div>• <b>BGH:</b> <code>nv001</code> (Đoàn Thị Thu - HT), <code>nv002</code> (Hoàng Văn Nam - PHT), <code>nv003</code> (Đinh Thị Phương Loan - PHT)</div>
         <div>• <b>Tổ trưởng/Tổ phó (duyệt theo tổ):</b> Tổ 1 (<code>nv006</code>, <code>nv010</code>), Tổ 2 (<code>nv022</code>, <code>nv017</code>), Tổ 3 (<code>nv038</code>, <code>nv033</code>), Tổ 4 (<code>nv049</code>, <code>nv051</code>), Tổ 5 (<code>nv066</code>, <code>nv060</code>), VP (<code>nv075</code>)</div>
-        <div>• <b>Giáo viên/NV (<code>nv001</code>–<code>nv080</code> trừ <code>nv048</code>):</b> Đăng nhập bằng mật khẩu do Quản trị viên cấp (không được tự ý thay đổi)</div>
+        <div>• <b>Giáo viên/NV (<code>nv001</code>–<code>nv080</code> trừ <code>nv048</code>):</b> Đăng nhập bằng mật khẩu do Quản trị viên cấp, sau đó có thể tự đổi mật khẩu cá nhân</div>
         <div>• <b>Quản trị viên (Nguyễn Trường Giang - <code>nv048</code>):</b> Quản lý, cấp và cập nhật mật khẩu toàn hệ thống</div>
       </div>
     </div>
@@ -140,7 +154,7 @@
       <div class="brand">
         <div class="brand-icon">KPI</div>
         <div>
-          <div class="brand-title">Phần mềm Đánh giá & Xếp loại Viên chức trường Tiểu học Vạn Thắng</div>
+          <div class="brand-title" id="schoolNameDisplay">Phần mềm Đánh giá & Xếp loại Viên chức trường Tiểu học Vạn Thắng</div>
           <div class="brand-sub">Danh sách chính thức: 80 nhân sự | 7 Tổ (BGH, Tổ 1–5, Văn phòng)</div>
           <div class="brand-sub">Quản trị viên: Nguyễn Trường Giang</div>
         </div>
@@ -164,25 +178,46 @@
           <option value="Nam_2026">Năm học 2026</option>
         </select>
         <span id="currentUserDisplay"></span>
+        <button class="btn btn-outline btn-sm hidden" id="manageStaffBtn" onclick="openStaffManagerModal()">👥 Quản lý nhân sự</button><button class="btn btn-outline btn-sm hidden" id="adminSuperBtn" onclick="openAdminSuperPanel()">⚙️ Quản trị toàn quyền</button>
         <button class="btn btn-outline btn-sm hidden" id="managePassBtn" onclick="openPassManagerModal()">🔐 Cấp MK người dùng</button>
         <button class="btn btn-outline btn-sm hidden" id="changeAdminPassBtn" onclick="changeAdminPassword()">🔑 Đổi MK Admin</button>
+        <button class="btn btn-outline btn-sm" id="changeMyPassBtn" onclick="changeOwnPassword()">🔑 Đổi mật khẩu</button>
         <button class="btn btn-outline btn-sm" onclick="logout()">Đăng xuất</button>
       </div>
     </header>
 
     <main class="container">
+      <div id="globalNoticeDisplay" class="card hidden" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;font-weight:600;margin-bottom:16px;"></div>
       <div class="tabs no-print" id="navTabs">
         <button class="tab-btn active" data-tab="self">📝 Tự đánh giá & Minh chứng</button>
         <button class="tab-btn" data-tab="peer">🤝 Đánh giá chéo đồng nghiệp</button>
-        <button class="tab-btn" data-tab="review" id="tabReviewBtn">✅ Tổ trưởng / BGH Duyệt</button>
+        <button class="tab-btn" data-tab="review-tt" id="tabReviewTtBtn">✅ Tổ trưởng duyệt</button>
+        <button class="tab-btn" data-tab="review-bgh" id="tabReviewBghBtn">🏛️ BGH duyệt</button>
         <button class="tab-btn" data-tab="summary" id="tabSummaryBtn">📊 Tổng hợp & Xếp loại (80 người)</button>
       </div>
 
       <!-- TAB 1: TỰ ĐÁNH GIÁ -->
       <section id="tab-self" class="tab-panel">
         <div class="print-header">
-          <h2>PHIẾU TỰ ĐÁNH GIÁ, XẾP LOẠI VIÊN CHỨC</h2>
-          <p id="printMeta"></p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;text-align:center;margin-bottom:14px;">
+            <div style="width:45%;">
+              <div>UBND XÃ VẠN THẮNG</div>
+              <div style="font-weight:700;">TRƯỜNG TIỂU HỌC VẠN THẮNG</div>
+              <div style="border-bottom:1px solid #000;width:110px;margin:4px auto 0;"></div>
+            </div>
+            <div style="width:52%;font-style:italic;font-size:12px;" id="printFormCode">
+              Mẫu 1a – Phụ lục I<br/>(Dành cho giáo viên chủ nhiệm)
+            </div>
+          </div>
+          <h2 style="font-size:16px;margin:8px 0 4px;">PHIẾU THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC HẰNG THÁNG</h2>
+          <p id="printPeriodText" style="font-style:italic;margin-bottom:12px;"></p>
+          <div style="text-align:left;font-size:13px;line-height:1.8;margin-bottom:10px;">
+            <div style="font-weight:700;">I. THÔNG TIN VIÊN CHỨC</div>
+            <div id="printMeta"></div>
+            <div>Nhiệm vụ kiêm nhiệm: ........................................................................</div>
+            <div>Số ngày nghỉ theo chế độ trong tháng: ........ / ........ ngày làm việc; lý do: ..........................</div>
+            <div style="font-weight:700;margin-top:6px;">II. CHẤM ĐIỂM THEO TIÊU CHÍ</div>
+          </div>
         </div>
         <div class="card">
           <div class="card-header">
@@ -204,8 +239,9 @@
                   <th>Tiêu chí đánh giá</th>
                   <th style="width:90px;text-align:center;">Điểm tối đa</th>
                   <th style="width:100px;text-align:center;">Tự chấm</th>
-                  <th style="width:240px;">Link minh chứng (Google Drive / Ảnh)</th>
-                  <th style="width:100px;text-align:center;">Điểm Tổ/BGH</th>
+                  <th style="width:240px;">Link minh chứng (Google Drive / Ảnh)<span class="th-subhint">Dán link, ảnh minh chứng...</span></th>
+                  <th style="width:110px;text-align:center;">Tổ trưởng đánh giá</th>
+                  <th style="width:115px;text-align:center;">Hiệu trưởng đánh giá</th>
                 </tr>
               </thead>
               <tbody id="selfCriteriaBody"></tbody>
@@ -215,7 +251,8 @@
                   <td style="text-align:center;">100</td>
                   <td style="text-align:center;color:var(--primary);font-size:16px;" id="selfTotalScore">0</td>
                   <td id="selfRankBadge"></td>
-                  <td style="text-align:center;color:var(--success);font-size:16px;" id="selfApprovedTotal">-</td>
+                  <td style="text-align:center;color:var(--info);font-size:16px;" id="selfTtTotal">-</td>
+                  <td style="text-align:center;color:var(--success);font-size:16px;" id="selfBghTotal">-</td>
                 </tr>
               </tfoot>
             </table>
@@ -225,6 +262,25 @@
             <label>Tự nhận xét, đề xuất của cá nhân:</label>
             <textarea id="selfNote" rows="2" placeholder="Nhập ưu điểm, hạn chế hoặc kiến nghị..."></textarea>
           </div>
+          <div class="print-footer">
+            <div style="margin-top:14px;font-size:13px;">
+              <div><strong>III. MINH CHỨNG, THÀNH TÍCH NỔI BẬT TRONG THÁNG</strong></div>
+              <div style="font-style:italic;font-size:12px;">Ghi tên sản phẩm, hồ sơ, giải thưởng… và tiêu chí được ghi nhận (3.1, 3.3 hoặc nhóm B).</div>
+              <div style="border-bottom:1px dotted #333;height:22px;"></div>
+              <div style="border-bottom:1px dotted #333;height:22px;"></div>
+            </div>
+            <div style="margin-top:12px;font-size:13px;">
+              <div><strong>IV. NHẬN XÉT CỦA TỔ TRƯỞNG</strong></div>
+              <div style="font-style:italic;font-size:12px;">Bắt buộc ghi rõ lý do khi chấm thấp hơn mức tự chấm (khoản 3 Điều 17).</div>
+              <div style="border-bottom:1px dotted #333;height:22px;"></div>
+              <div style="border-bottom:1px dotted #333;height:22px;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;text-align:center;margin-top:22px;font-size:13px;">
+              <div style="width:32%;"><strong>NGƯỜI TỰ ĐÁNH GIÁ</strong><br/><em>(Ký, ghi rõ họ tên)</em><br/><br/><br/><span id="printSignName"></span></div>
+              <div style="width:32%;"><strong>TỔ TRƯỞNG</strong><br/><em>(Ký, ghi rõ họ tên)</em></div>
+              <div style="width:32%;"><strong>HIỆU TRƯỞNG DUYỆT</strong><br/><em>(Ký, ghi rõ họ tên)</em></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -232,25 +288,51 @@
       <section id="tab-peer" class="tab-panel hidden">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Đánh giá chéo đồng nghiệp (<span id="peerPeriodLabel"></span>)</div>
+            <div>
+              <div class="card-title">Đánh giá chéo đồng nghiệp (<span id="peerPeriodLabel"></span>)</div>
+              <p style="font-size:13px;color:var(--muted);">Tích chọn các đồng nghiệp muốn nhận xét, nhập điểm &amp; góp ý rồi bấm <b>Gửi đánh giá đã chọn</b> 1 lần duy nhất.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="submitBulkPeerReviews()">📨 Gửi đánh giá đã chọn (<span id="peerSelectedCount">0</span>)</button>
+            </div>
           </div>
-          <form id="peerForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px;">
-            <div class="form-group" style="margin:0;">
-              <label>Chọn đồng nghiệp cần đánh giá</label>
-              <select id="peerTarget" required></select>
-            </div>
-            <div class="form-group" style="margin:0;">
-              <label>Điểm phối hợp, đoàn kết (Tối đa 10)</label>
-              <input type="number" id="peerScore" min="0" max="10" value="9" required />
-            </div>
-            <div class="form-group" style="margin:0;">
-              <label>Góp ý xây dựng</label>
-              <input type="text" id="peerComment" placeholder="Nhận xét tinh thần phối hợp..." required />
-            </div>
-            <div style="display:flex;align-items:flex-end;">
-              <button type="submit" class="btn btn-primary btn-block">Gửi đánh giá chéo</button>
-            </div>
-          </form>
+
+          <div class="filter-bar">
+            <input type="text" id="peerSearch" placeholder="Tìm họ tên hoặc mã NV..." oninput="renderPeerTab()" />
+            <select id="peerDeptFilter" onchange="renderPeerTab()">
+              <option value="">-- Tất cả tổ --</option>
+              <option value="BGH">BGH</option>
+              <option value="Tổ 1">Tổ 1</option>
+              <option value="Tổ 2">Tổ 2</option>
+              <option value="Tổ 3">Tổ 3</option>
+              <option value="Tổ 4">Tổ 4</option>
+              <option value="Tổ 5">Tổ 5</option>
+              <option value="Văn phòng">Văn phòng</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleSelectAllPeer(true)">☑ Chọn tất cả đang lọc</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleSelectAllPeer(false)">☐ Bỏ chọn</button>
+          </div>
+
+          <div class="table-wrap" style="max-height:420px;overflow-y:auto;margin-bottom:20px;border:1px solid var(--border);border-radius:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:46px;text-align:center;">Chọn</th>
+                  <th style="width:90px;">STT / Mã</th>
+                  <th>Họ và tên</th>
+                  <th style="width:95px;">Tổ</th>
+                  <th>Chức vụ / Ghi chú</th>
+                  <th style="width:115px;text-align:center;">Điểm (0–100)</th>
+                  <th style="min-width:260px;">Góp ý xây dựng</th>
+                </tr>
+              </thead>
+              <tbody id="peerBulkTableBody"></tbody>
+            </table>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+            <button type="button" class="btn btn-primary" onclick="submitBulkPeerReviews()">📨 Gửi đánh giá đã chọn (<span id="peerSelectedCountBottom">0</span>)</button>
+          </div>
 
           <h4 style="margin-bottom:10px;font-size:14px;">Lịch sử bạn đã đánh giá trong kỳ:</h4>
           <div class="table-wrap">
@@ -292,8 +374,8 @@
                   <th>Tổ</th>
                   <th>Ghi chú / Lớp</th>
                   <th>Tự chấm</th>
-                  <th>Điểm Tổ</th>
-                  <th>BGH chốt</th>
+                  <th>Tổ trưởng đánh giá</th>
+                  <th>BGH đánh giá</th>
                   <th>Trạng thái</th>
                   <th>Thao tác</th>
                 </tr>
@@ -339,7 +421,7 @@
                   <th>Ghi chú / Lớp</th>
                   <th style="text-align:center;">Tự chấm</th>
                   <th style="text-align:center;">Điểm chốt</th>
-                  <th style="text-align:center;">Chéo TB</th>
+                  
                   <th>Xếp loại</th>
                 </tr>
               </thead>
@@ -417,825 +499,2945 @@
     </div>
   </div>
 
+  <!-- MODAL QUẢN LÝ THÀNH VIÊN / NHÂN SỰ (CHỈ ADMIN) -->
+  <div id="staffManagerModal" class="modal-bg hidden">
+    <div class="modal" style="max-width:980px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">👥 Quản lý thông tin thành viên (Thêm / Sửa / Xóa)</div>
+          <p style="font-size:13px;color:var(--muted);">Chỉ Quản trị viên (nv048) mới có quyền thêm thành viên mới, chỉnh sửa họ tên, ngày sinh, tổ, chức vụ, phân quyền hoặc xóa thành viên.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeStaffManagerModal()">✕ Đóng</button>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;">
+        <div style="font-weight:700;margin-bottom:10px;" id="staffFormTitle">➕ Thêm thành viên mới</div>
+        <div class="grid-3" style="gap:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Mã nhân sự (ví dụ: nv081)</label>
+            <input type="text" id="sfId" placeholder="nv081" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Họ và tên</label>
+            <input type="text" id="sfName" placeholder="Nguyễn Văn A" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Ngày sinh (dd/mm/yyyy)</label>
+            <input type="text" id="sfDob" placeholder="01/01/1985" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Tổ / Bộ phận</label>
+            <select id="sfDept">
+              <option value="BGH">BGH</option>
+              <option value="Tổ 1">Tổ 1</option>
+              <option value="Tổ 2">Tổ 2</option>
+              <option value="Tổ 3">Tổ 3</option>
+              <option value="Tổ 4">Tổ 4</option>
+              <option value="Tổ 5">Tổ 5</option>
+              <option value="VP">VP</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Chức vụ / Nhiệm vụ</label>
+            <input type="text" id="sfTitle" placeholder="Giáo viên / Nhân viên" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Vai trò phân quyền</label>
+            <select id="sfRole">
+              <option value="GV">GV (Giáo viên/NV)</option>
+              <option value="TT">TT (Tổ trưởng/Tổ phó)</option>
+              <option value="BGH">BGH (Hiệu trưởng/Phó HT)</option>
+              <option value="ADMIN">ADMIN (Quản trị viên)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn btn-primary btn-sm" id="sfSaveBtn" onclick="saveStaffForm()">💾 Lưu thành viên</button>
+          <button class="btn btn-outline btn-sm" onclick="resetStaffForm()">↺ Làm mới form</button>
+          <button class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="resetStaffToDefault()">Khôi phục danh sách gốc</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="staffSearch" placeholder="Tìm mã, họ tên, chức vụ..." oninput="renderStaffManagerTable()" />
+        <select id="staffDeptFilter" onchange="renderStaffManagerTable()">
+          <option value="">-- Tất cả tổ --</option>
+          <option value="BGH">BGH</option>
+          <option value="Tổ 1">Tổ 1</option>
+          <option value="Tổ 2">Tổ 2</option>
+          <option value="Tổ 3">Tổ 3</option>
+          <option value="Tổ 4">Tổ 4</option>
+          <option value="Tổ 5">Tổ 5</option>
+          <option value="VP">VP</option>
+        </select>
+      </div>
+
+      <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>STT / Mã</th>
+              <th>Họ và tên</th>
+              <th>Ngày sinh</th>
+              <th>Tổ</th>
+              <th>Chức vụ</th>
+              <th>Quyền</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="staffManagerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const REAL_STAFF = [
-  {
-    "id": "nv001",
-    "stt": 1,
-    "name": "Đoàn Thị Thu",
-    "dob": "17/05/1974",
-    "dept": "BGH",
-    "title": "Hiệu trưởng",
-    "role": "BGH",
-    "pass": "123"
-  },
-  {
-    "id": "nv002",
-    "stt": 2,
-    "name": "Hoàng Văn Năm",
-    "dob": "12/02/1979",
-    "dept": "BGH",
-    "title": "Phó hiệu trưởng",
-    "role": "BGH",
-    "pass": "123"
-  },
-  {
-    "id": "nv003",
-    "stt": 3,
-    "name": "Đinh Thị Phương Loan",
-    "dob": "03/08/1977",
-    "dept": "BGH",
-    "title": "Phó hiệu trưởng",
-    "role": "BGH",
-    "pass": "123"
-  },
-  {
-    "id": "nv004",
-    "stt": 4,
-    "name": "Ngô Thị Hoài Thanh",
-    "dob": "08/01/1979",
-    "dept": "Tổ 1",
-    "title": "Chủ nhiệm lớp 1A1",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv005",
-    "stt": 5,
-    "name": "Võ Thị Phương",
-    "dob": "28/01/1970",
-    "dept": "Tổ 1",
-    "title": "Chủ nhiệm lớp 1A2",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv006",
-    "stt": 6,
-    "name": "Bùi Thị Chiên",
-    "dob": "11/08/1980",
-    "dept": "Tổ 1",
-    "title": "Tổ trưởng Tổ 1 - Chủ nhiệm lớp 1A3",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv007",
-    "stt": 7,
-    "name": "Trần Thị Nghị",
-    "dob": "02/07/1970",
-    "dept": "Tổ 1",
-    "title": "Chủ nhiệm lớp 1A4",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv008",
-    "stt": 8,
-    "name": "Đỗ Hoàng Lan Hương",
-    "dob": "24/10/1977",
-    "dept": "Tổ 1",
-    "title": "Chủ nhiệm lớp 1A5",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv009",
-    "stt": 9,
-    "name": "Mai Thị Nghi Kiên",
-    "dob": "26/08/1972",
-    "dept": "Tổ 1",
-    "title": "Chủ nhiệm lớp 1A6",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv010",
-    "stt": 10,
-    "name": "Trần Thị Chinh",
-    "dob": "11/01/1971",
-    "dept": "Tổ 1",
-    "title": "Tổ phó Tổ 1 - Chủ nhiệm lớp 1A7",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv011",
-    "stt": 11,
-    "name": "Đặng Thị Nga",
-    "dob": "20/10/1981",
-    "dept": "Tổ 1",
-    "title": "Chủ nhiệm lớp 1A8",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv012",
-    "stt": 12,
-    "name": "Phạm Thị Na",
-    "dob": "13/01/1989",
-    "dept": "Tổ 1",
-    "title": "Giáo viên GDTC",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv013",
-    "stt": 13,
-    "name": "Nguyễn Văn Hiệp",
-    "dob": "17/06/1986",
-    "dept": "Tổ 1",
-    "title": "Giáo viên GDTC",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv014",
-    "stt": 14,
-    "name": "Vũ Đình Huấn",
-    "dob": "18/05/1972",
-    "dept": "Tổ 1",
-    "title": "Giáo viên Tiếng Anh",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv015",
-    "stt": 15,
-    "name": "Lê Trọng Thọ",
-    "dob": "14/09/1972",
-    "dept": "Tổ 1",
-    "title": "Giáo viên",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv016",
-    "stt": 16,
-    "name": "Đỗ Văn Quân",
-    "dob": "21/03/1997",
-    "dept": "Tổ 1",
-    "title": "Giáo viên GDTC",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv017",
-    "stt": 17,
-    "name": "Trịnh Thị Giang",
-    "dob": "25/08/1992",
-    "dept": "Tổ 2",
-    "title": "Tổ phó Tổ 2 - Chủ nhiệm lớp 2A1",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv018",
-    "stt": 18,
-    "name": "Lê Thị Hương",
-    "dob": "25/02/1972",
-    "dept": "Tổ 2",
-    "title": "Chủ nhiệm lớp 2A2",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv019",
-    "stt": 19,
-    "name": "Đặng Tuyết Chinh",
-    "dob": "08/11/1986",
-    "dept": "Tổ 2",
-    "title": "Chủ nhiệm lớp 2A3",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv020",
-    "stt": 20,
-    "name": "Lã Thị Chung Thuỷ",
-    "dob": "12/11/1976",
-    "dept": "Tổ 2",
-    "title": "Chủ nhiệm lớp 2A4",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv021",
-    "stt": 21,
-    "name": "Nguyễn Thị Khang",
-    "dob": "05/07/1991",
-    "dept": "Tổ 2",
-    "title": "Chủ nhiệm lớp 2A5",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv022",
-    "stt": 22,
-    "name": "Trần Thị Hồng Cẩm",
-    "dob": "15/03/1973",
-    "dept": "Tổ 2",
-    "title": "Tổ trưởng tổ 2 - Chủ nhiệm lớp 2A6",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv023",
-    "stt": 23,
-    "name": "Vũ Thị Khương",
-    "dob": "19/08/1976",
-    "dept": "Tổ 2",
-    "title": "Chủ nhiệm lớp 2A7",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv024",
-    "stt": 24,
-    "name": "Nguyễn Thị Thu Phong",
-    "dob": "09/02/1972",
-    "dept": "Tổ 2",
-    "title": "Chủ nhiệm lớp 2A8",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv025",
-    "stt": 25,
-    "name": "Trần Thị Huế",
-    "dob": "13/06/1972",
-    "dept": "Tổ 2",
-    "title": "Chủ nhiệm lớp 2A9",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv026",
-    "stt": 26,
-    "name": "Trần Thị Tươi",
-    "dob": "01/03/1990",
-    "dept": "Tổ 2",
-    "title": "Giáo viên Tin học",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv027",
-    "stt": 27,
-    "name": "Hoàng Thị Thảo",
-    "dob": "30/04/1987",
-    "dept": "Tổ 2",
-    "title": "Giáo viên GDTC",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv028",
-    "stt": 28,
-    "name": "Nguyễn Thu Hương",
-    "dob": "06/08/1983",
-    "dept": "Tổ 2",
-    "title": "Giáo viên Tiếng Anh",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv029",
-    "stt": 29,
-    "name": "Nguyễn Thị Tiên Nga",
-    "dob": "15/08/1995",
-    "dept": "Tổ 2",
-    "title": "Giáo viên",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv030",
-    "stt": 30,
-    "name": "Trần Thị Hà",
-    "dob": "04/12/1980",
-    "dept": "Tổ 2",
-    "title": "Giáo viên Tiếng Anh",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv031",
-    "stt": 31,
-    "name": "Đỗ Thị Mơ",
-    "dob": "20/06/1977",
-    "dept": "Tổ 3",
-    "title": "Chủ nhiệm lớp 3A1",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv032",
-    "stt": 32,
-    "name": "Trần Phạm Mai Phương",
-    "dob": "20/09/2004",
-    "dept": "Tổ 3",
-    "title": "Chủ nhiệm lớp 3A2",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv033",
-    "stt": 33,
-    "name": "Nguyễn Thị Quỳnh",
-    "dob": "01/07/1994",
-    "dept": "Tổ 3",
-    "title": "Tổ phó tổ 3 - Chủ nhiệm lớp 3A3",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv034",
-    "stt": 34,
-    "name": "Nguyễn Thị Trang",
-    "dob": "22/04/1993",
-    "dept": "Tổ 3",
-    "title": "Chủ nhiệm lớp 3A4",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv035",
-    "stt": 35,
-    "name": "Vũ Thị Thu",
-    "dob": "11/01/1995",
-    "dept": "Tổ 3",
-    "title": "Chủ nhiệm lớp 3A5",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv036",
-    "stt": 36,
-    "name": "Nguyễn Thị Liệu",
-    "dob": "15/04/1975",
-    "dept": "Tổ 3",
-    "title": "Chủ nhiệm lớp 3A6",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv037",
-    "stt": 37,
-    "name": "Nguyễn Thị Trang",
-    "dob": "15/10/1997",
-    "dept": "Tổ 3",
-    "title": "Chủ nhiệm lớp 3A7",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv038",
-    "stt": 38,
-    "name": "Nguyễn Thị Hương",
-    "dob": "14/05/1976",
-    "dept": "Tổ 3",
-    "title": "Tổ trưởng tổ 3 - Chủ nhiệm lớp 3A8",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv039",
-    "stt": 39,
-    "name": "Nguyễn Thị Hương",
-    "dob": "10/10/1981",
-    "dept": "Tổ 3",
-    "title": "Chủ nhiệm lớp 3A9",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv040",
-    "stt": 40,
-    "name": "Đỗ Thị Ngọc Yến",
-    "dob": "14/03/1995",
-    "dept": "Tổ 3",
-    "title": "Giáo viên",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv041",
-    "stt": 41,
-    "name": "Trần Thị Nhinh",
-    "dob": "14/04/1982",
-    "dept": "Tổ 3",
-    "title": "Giáo viên Âm nhạc",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv042",
-    "stt": 42,
-    "name": "Phạm Thị Xuân",
-    "dob": "19/06/1991",
-    "dept": "Tổ 3",
-    "title": "Giáo viên GDTC",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv043",
-    "stt": 43,
-    "name": "Khiếu Thị Đắc",
-    "dob": "16/06/1968",
-    "dept": "Tổ 3",
-    "title": "Giáo viên",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv044",
-    "stt": 44,
-    "name": "Lê Thị Mơ",
-    "dob": "02/08/1988",
-    "dept": "Tổ 3",
-    "title": "Giáo viên Tin học",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv045",
-    "stt": 45,
-    "name": "Trần Thị Thủy",
-    "dob": "11/11/1977",
-    "dept": "Tổ 3",
-    "title": "Giáo viên Tiếng Anh",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv046",
-    "stt": 46,
-    "name": "Phạm Văn Hiếu",
-    "dob": "22/08/1982",
-    "dept": "Tổ 4",
-    "title": "Chủ nhiệm lớp 4A1",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv047",
-    "stt": 47,
-    "name": "Phạm Thị Ngoan",
-    "dob": "20/04/1985",
-    "dept": "Tổ 4",
-    "title": "Chủ nhiệm lớp 4A2",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv048",
-    "stt": 48,
-    "name": "Nguyễn Trường Giang",
-    "dob": "22/06/1980",
-    "dept": "Tổ 4",
-    "title": "Quản trị viên - Chủ nhiệm lớp 4A3",
-    "role": "ADMIN",
-    "pass": "Giang@2026"
-  },
-  {
-    "id": "nv049",
-    "stt": 49,
-    "name": "Lê Thị Thu Hà",
-    "dob": "02/11/1977",
-    "dept": "Tổ 4",
-    "title": "Tổ trưởng tổ 4 - Chủ nhiệm lớp 4A4",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv050",
-    "stt": 50,
-    "name": "Lê Thị Thủy",
-    "dob": "02/01/1984",
-    "dept": "Tổ 4",
-    "title": "Chủ nhiệm lớp 4A5",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv051",
-    "stt": 51,
-    "name": "Trần Thị Hiển",
-    "dob": "23/09/1989",
-    "dept": "Tổ 4",
-    "title": "Tổ phó tổ 4 - Chủ nhiệm lớp 4A6",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv052",
-    "stt": 52,
-    "name": "Lê Thị Thơm",
-    "dob": "08/02/1976",
-    "dept": "Tổ 4",
-    "title": "Chủ nhiệm lớp 4A7",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv053",
-    "stt": 53,
-    "name": "Dương Thị Huyền",
-    "dob": "06/01/1973",
-    "dept": "Tổ 4",
-    "title": "Chủ nhiệm lớp 4A8",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv054",
-    "stt": 54,
-    "name": "Trần Thị Thu Huế",
-    "dob": "08/06/1999",
-    "dept": "Tổ 4",
-    "title": "Chủ nhiệm lớp 4A9",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv055",
-    "stt": 55,
-    "name": "Phạm Thị Nụ",
-    "dob": "07/08/1984",
-    "dept": "Tổ 4",
-    "title": "Giáo viên Mĩ thuật",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv056",
-    "stt": 56,
-    "name": "Trần Thị Hải Yến",
-    "dob": "26/09/1979",
-    "dept": "Tổ 4",
-    "title": "Giáo viên Âm nhạc",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv057",
-    "stt": 57,
-    "name": "Lê Thị Kim Oanh",
-    "dob": "28/10/1991",
-    "dept": "Tổ 4",
-    "title": "Giáo viên GDTC",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv058",
-    "stt": 58,
-    "name": "Ninh Thị Ngà",
-    "dob": "01/11/1994",
-    "dept": "Tổ 4",
-    "title": "Giáo viên Tin học",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv059",
-    "stt": 59,
-    "name": "Nguyễn Thị Vân",
-    "dob": "24/11/1994",
-    "dept": "Tổ 4",
-    "title": "Giáo viên Tiếng Anh",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv060",
-    "stt": 60,
-    "name": "Nguyễn Thị Sim",
-    "dob": "20/08/1992",
-    "dept": "Tổ 5",
-    "title": "Tổ phó tổ 5 - Chủ nhiệm lớp 5A1",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv061",
-    "stt": 61,
-    "name": "Vũ Thị Hương",
-    "dob": "28/08/1992",
-    "dept": "Tổ 5",
-    "title": "Chủ nhiệm lớp 5A2",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv062",
-    "stt": 62,
-    "name": "Phạm Thị Hà",
-    "dob": "10/11/1973",
-    "dept": "Tổ 5",
-    "title": "Chủ nhiệm lớp 5A3",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv063",
-    "stt": 63,
-    "name": "Nguyễn Thị Thu Thuỷ",
-    "dob": "02/11/1977",
-    "dept": "Tổ 5",
-    "title": "Chủ nhiệm lớp 5A4",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv064",
-    "stt": 64,
-    "name": "Lê Thị Tâm",
-    "dob": "20/01/1995",
-    "dept": "Tổ 5",
-    "title": "Chủ nhiệm lớp 5A5",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv065",
-    "stt": 65,
-    "name": "Bùi Văn Hoàng",
-    "dob": "24/06/2000",
-    "dept": "Tổ 5",
-    "title": "Chủ nhiệm lớp 5A6",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv066",
-    "stt": 66,
-    "name": "Đỗ Thị Lụa",
-    "dob": "21/11/1974",
-    "dept": "Tổ 5",
-    "title": "Tổ trưởng tổ 5 - Chủ nhiệm lớp 5A7",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv067",
-    "stt": 67,
-    "name": "Phạm Thị Lụa",
-    "dob": "25/10/1982",
-    "dept": "Tổ 5",
-    "title": "Chủ nhiệm lớp 5A8",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv068",
-    "stt": 68,
-    "name": "Nguyễn Mạnh Kỳ",
-    "dob": "20/09/1978",
-    "dept": "Tổ 5",
-    "title": "Giáo viên Âm nhạc",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv069",
-    "stt": 69,
-    "name": "Nguyễn Thị Ngân",
-    "dob": "30/10/1992",
-    "dept": "Tổ 5",
-    "title": "Giáo viên Tiếng Anh",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv070",
-    "stt": 70,
-    "name": "Nguyễn Hồng Ngọc",
-    "dob": "10/03/1996",
-    "dept": "Tổ 5",
-    "title": "Giáo viên Tiếng Anh",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv071",
-    "stt": 71,
-    "name": "Vũ Thị Ngọc",
-    "dob": "26/01/1990",
-    "dept": "Tổ 5",
-    "title": "Giáo viên Mĩ thuật",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv072",
-    "stt": 72,
-    "name": "Nguyễn Trọng Chưởng",
-    "dob": "28/10/1991",
-    "dept": "Tổ 5",
-    "title": "Giáo viên GDTC",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv073",
-    "stt": 73,
-    "name": "Nguyễn Thị Thu Phương",
-    "dob": "02/02/1989",
-    "dept": "Tổ 5",
-    "title": "Giáo viên Mĩ thuật",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv074",
-    "stt": 74,
-    "name": "Nguyễn Ngọc Minh",
-    "dob": "08/11/2004",
-    "dept": "Tổ 5",
-    "title": "Giáo viên Tiếng Anh",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv075",
-    "stt": 75,
-    "name": "Phạm Thị Tố Lan",
-    "dob": "10/06/1976",
-    "dept": "Văn phòng",
-    "title": "NV văn thư - Tổ trưởng",
-    "role": "TT",
-    "pass": "123"
-  },
-  {
-    "id": "nv076",
-    "stt": 76,
-    "name": "Nguyễn Thị Thảo",
-    "dob": "08/08/1983",
-    "dept": "Văn phòng",
-    "title": "Nhân viên Y tế",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv077",
-    "stt": 77,
-    "name": "Tống Thị Thảo",
-    "dob": "08/11/1983",
-    "dept": "Văn phòng",
-    "title": "Nhân viên Y tế",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv078",
-    "stt": 78,
-    "name": "Nguyễn Thị Xiêm",
-    "dob": "05/01/1983",
-    "dept": "Văn phòng",
-    "title": "Nhân viên Kế toán",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv079",
-    "stt": 79,
-    "name": "Mai Thị Thương Huyền",
-    "dob": "01/02/1970",
-    "dept": "Văn phòng",
-    "title": "Nhân viên Kế toán",
-    "role": "GV",
-    "pass": "123"
-  },
-  {
-    "id": "nv080",
-    "stt": 80,
-    "name": "Nguyễn Thị Thúy Hằng",
-    "dob": "04/07/1981",
-    "dept": "Văn phòng",
-    "title": "Nhân viên",
-    "role": "GV",
-    "pass": "123"
-  }
+    const DEFAULT_STAFF = [
+    {
+        "id": "nv001",
+        "stt": 1,
+        "name": "Đoàn Thị Thu",
+        "dob": "17/05/1974",
+        "dept": "BGH",
+        "role": "BGH",
+        "title": "Hiệu trưởng",
+        "pass": "123"
+    },
+    {
+        "id": "nv002",
+        "stt": 2,
+        "name": "Hoàng Văn Nam",
+        "dob": "12/02/1979",
+        "dept": "BGH",
+        "role": "BGH",
+        "title": "Phó hiệu trưởng",
+        "pass": "123"
+    },
+    {
+        "id": "nv003",
+        "stt": 3,
+        "name": "Đinh Thị Phương Loan",
+        "dob": "03/08/1977",
+        "dept": "BGH",
+        "role": "BGH",
+        "title": "Phó hiệu trưởng",
+        "pass": "123"
+    },
+    {
+        "id": "nv004",
+        "stt": 4,
+        "name": "Ngô Thị Hoài Thanh",
+        "dob": "08/01/1979",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 1A1",
+        "pass": "123"
+    },
+    {
+        "id": "nv005",
+        "stt": 5,
+        "name": "Võ Thị Phương",
+        "dob": "28/01/1970",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 1A2",
+        "pass": "123"
+    },
+    {
+        "id": "nv006",
+        "stt": 6,
+        "name": "Bùi Thị Chiên",
+        "dob": "11/08/1980",
+        "dept": "Tổ 1",
+        "role": "TT",
+        "title": "Tổ trưởng Tổ 1, Chủ nhiệm lớp 1A3",
+        "pass": "123"
+    },
+    {
+        "id": "nv007",
+        "stt": 7,
+        "name": "Trần Thị Nghị",
+        "dob": "02/07/1970",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 1A4",
+        "pass": "123"
+    },
+    {
+        "id": "nv008",
+        "stt": 8,
+        "name": "Đỗ Hoàng Lan Hương",
+        "dob": "24/10/1977",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 1A5",
+        "pass": "123"
+    },
+    {
+        "id": "nv009",
+        "stt": 9,
+        "name": "Mai Thị Nghi Kiên",
+        "dob": "26/08/1972",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 1A6",
+        "pass": "123"
+    },
+    {
+        "id": "nv010",
+        "stt": 10,
+        "name": "Trần Thị Chinh",
+        "dob": "11/01/1971",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Tổ phó Tổ 1, Chủ nhiệm lớp 1A7",
+        "pass": "123"
+    },
+    {
+        "id": "nv011",
+        "stt": 11,
+        "name": "Đặng Thị Nga",
+        "dob": "20/10/1981",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 1A8",
+        "pass": "123"
+    },
+    {
+        "id": "nv012",
+        "stt": 12,
+        "name": "Phạm Thị Na",
+        "dob": "13/01/1989",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Giáo viên GDTC",
+        "pass": "123"
+    },
+    {
+        "id": "nv013",
+        "stt": 13,
+        "name": "Nguyễn Văn Hiệp",
+        "dob": "17/06/1986",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Giáo viên GDTC",
+        "pass": "123"
+    },
+    {
+        "id": "nv014",
+        "stt": 14,
+        "name": "Vũ Đình Huấn",
+        "dob": "18/05/1972",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Giáo viên Tiếng Anh",
+        "pass": "123"
+    },
+    {
+        "id": "nv015",
+        "stt": 15,
+        "name": "Lê Trọng Thọ",
+        "dob": "14/09/1972",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Giáo viên dạy môn ít giờ",
+        "pass": "123"
+    },
+    {
+        "id": "nv016",
+        "stt": 16,
+        "name": "Đỗ Văn Quân",
+        "dob": "21/03/1997",
+        "dept": "Tổ 1",
+        "role": "GV",
+        "title": "Giáo viên GDTC",
+        "pass": "123"
+    },
+    {
+        "id": "nv017",
+        "stt": 17,
+        "name": "Trịnh Thị Giang",
+        "dob": "25/08/1992",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Tổ phó Tổ 2, Chủ nhiệm lớp 2A1",
+        "pass": "123"
+    },
+    {
+        "id": "nv018",
+        "stt": 18,
+        "name": "Lê Thị Hương",
+        "dob": "25/02/1972",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 2A2",
+        "pass": "123"
+    },
+    {
+        "id": "nv019",
+        "stt": 19,
+        "name": "Đặng Tuyết Chinh",
+        "dob": "08/11/1986",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 2A3",
+        "pass": "123"
+    },
+    {
+        "id": "nv020",
+        "stt": 20,
+        "name": "Lã Thị Chung Thuỷ",
+        "dob": "12/11/1976",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 2A4",
+        "pass": "123"
+    },
+    {
+        "id": "nv021",
+        "stt": 21,
+        "name": "Nguyễn Thị Khang",
+        "dob": "05/07/1991",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 2A5",
+        "pass": "123"
+    },
+    {
+        "id": "nv022",
+        "stt": 22,
+        "name": "Trần Thị Hồng Cẩm",
+        "dob": "15/03/1973",
+        "dept": "Tổ 2",
+        "role": "TT",
+        "title": "Tổ trưởng tổ 2, Chủ nhiệm lớp 2A6",
+        "pass": "123"
+    },
+    {
+        "id": "nv023",
+        "stt": 23,
+        "name": "Vũ Thị Khương",
+        "dob": "19/08/1976",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 2A7",
+        "pass": "123"
+    },
+    {
+        "id": "nv024",
+        "stt": 24,
+        "name": "Nguyễn Thị Thu Phong",
+        "dob": "09/02/1972",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 2A8",
+        "pass": "123"
+    },
+    {
+        "id": "nv025",
+        "stt": 25,
+        "name": "Trần Thị Huế",
+        "dob": "13/06/1972",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 2A9",
+        "pass": "123"
+    },
+    {
+        "id": "nv026",
+        "stt": 26,
+        "name": "Trần Thị Tươi",
+        "dob": "01/03/1990",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Giáo viên Tin học",
+        "pass": "123"
+    },
+    {
+        "id": "nv027",
+        "stt": 27,
+        "name": "Hoàng Thị Thảo",
+        "dob": "30/04/1987",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Giáo viên GDTC",
+        "pass": "123"
+    },
+    {
+        "id": "nv028",
+        "stt": 28,
+        "name": "Nguyễn Thu Hương",
+        "dob": "06/08/1983",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Giáo viên Tiếng Anh",
+        "pass": "123"
+    },
+    {
+        "id": "nv029",
+        "stt": 29,
+        "name": "Nguyễn Thị Tiên Nga",
+        "dob": "15/08/1995",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Giáo viên dạy môn ít giờ",
+        "pass": "123"
+    },
+    {
+        "id": "nv030",
+        "stt": 30,
+        "name": "Trần Thị Hà",
+        "dob": "04/12/1980",
+        "dept": "Tổ 2",
+        "role": "GV",
+        "title": "Giáo viên Tiếng Anh",
+        "pass": "123"
+    },
+    {
+        "id": "nv031",
+        "stt": 31,
+        "name": "Đỗ Thị Mơ",
+        "dob": "20/06/1977",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 3A1",
+        "pass": "123"
+    },
+    {
+        "id": "nv032",
+        "stt": 32,
+        "name": "Trần Phạm Mai Phương",
+        "dob": "20/09/2004",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 3A2",
+        "pass": "123"
+    },
+    {
+        "id": "nv033",
+        "stt": 33,
+        "name": "Nguyễn Thị Quỳnh",
+        "dob": "01/07/1994",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Tổ phó tổ 3, Chủ nhiệm lớp 3A3",
+        "pass": "123"
+    },
+    {
+        "id": "nv034",
+        "stt": 34,
+        "name": "Nguyễn Thị Trang",
+        "dob": "22/04/1993",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 3A4",
+        "pass": "123"
+    },
+    {
+        "id": "nv035",
+        "stt": 35,
+        "name": "Vũ Thị Thu",
+        "dob": "11/01/1995",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 3A5",
+        "pass": "123"
+    },
+    {
+        "id": "nv036",
+        "stt": 36,
+        "name": "Nguyễn Thị Liệu",
+        "dob": "15/04/1975",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 3A6",
+        "pass": "123"
+    },
+    {
+        "id": "nv037",
+        "stt": 37,
+        "name": "Nguyễn Thị Trang",
+        "dob": "15/10/1997",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 3A7",
+        "pass": "123"
+    },
+    {
+        "id": "nv038",
+        "stt": 38,
+        "name": "Nguyễn Thị Hương",
+        "dob": "14/05/1976",
+        "dept": "Tổ 3",
+        "role": "TT",
+        "title": "Tổ trưởng tổ 3, Chủ nhiệm lớp 3A8",
+        "pass": "123"
+    },
+    {
+        "id": "nv039",
+        "stt": 39,
+        "name": "Nguyễn Thị Hương",
+        "dob": "10/10/1981",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 3A9",
+        "pass": "123"
+    },
+    {
+        "id": "nv040",
+        "stt": 40,
+        "name": "Đỗ Thị Ngọc Yến",
+        "dob": "14/03/1995",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Giáo viên chủ nhiệm",
+        "pass": "123"
+    },
+    {
+        "id": "nv041",
+        "stt": 41,
+        "name": "Trần Thị Nhinh",
+        "dob": "14/04/1982",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Giáo viên Âm nhạc",
+        "pass": "123"
+    },
+    {
+        "id": "nv042",
+        "stt": 42,
+        "name": "Phạm Thị Xuân",
+        "dob": "19/06/1991",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Giáo viên GDTC",
+        "pass": "123"
+    },
+    {
+        "id": "nv043",
+        "stt": 43,
+        "name": "Khiếu Thị Đắc",
+        "dob": "16/06/1968",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Giáo viên",
+        "pass": "123"
+    },
+    {
+        "id": "nv044",
+        "stt": 44,
+        "name": "Lê Thị Mơ",
+        "dob": "02/08/1988",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Giáo viên Tin học",
+        "pass": "123"
+    },
+    {
+        "id": "nv045",
+        "stt": 45,
+        "name": "Trần Thị Thủy",
+        "dob": "11/11/1977",
+        "dept": "Tổ 3",
+        "role": "GV",
+        "title": "Giáo viên Tiếng Anh",
+        "pass": "123"
+    },
+    {
+        "id": "nv046",
+        "stt": 46,
+        "name": "Phạm Văn Hiếu",
+        "dob": "22/08/1982",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 4A1",
+        "pass": "123"
+    },
+    {
+        "id": "nv047",
+        "stt": 47,
+        "name": "Phạm Thị Ngoan",
+        "dob": "20/04/1985",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 4A2",
+        "pass": "123"
+    },
+    {
+        "id": "nv048",
+        "stt": 48,
+        "name": "Nguyễn Trường Giang",
+        "dob": "22/06/1980",
+        "dept": "Tổ 4",
+        "role": "ADMIN",
+        "title": "Quản trị viên, Chủ nhiệm lớp 4A3",
+        "pass": "admin123"
+    },
+    {
+        "id": "nv049",
+        "stt": 49,
+        "name": "Lê Thị Thu Hà",
+        "dob": "02/11/1977",
+        "dept": "Tổ 4",
+        "role": "TT",
+        "title": "Tổ trưởng tổ 4, Chủ nhiệm lớp 4A4",
+        "pass": "123"
+    },
+    {
+        "id": "nv050",
+        "stt": 50,
+        "name": "Lê Thị Thủy",
+        "dob": "02/01/1984",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 4A5",
+        "pass": "123"
+    },
+    {
+        "id": "nv051",
+        "stt": 51,
+        "name": "Trần Thị Hiển",
+        "dob": "23/09/1989",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Tổ phó tổ 4, Chủ nhiệm lớp 4A6",
+        "pass": "123"
+    },
+    {
+        "id": "nv052",
+        "stt": 52,
+        "name": "Lê Thị Thơm",
+        "dob": "08/02/1976",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 4A7",
+        "pass": "123"
+    },
+    {
+        "id": "nv053",
+        "stt": 53,
+        "name": "Dương Thị Huyền",
+        "dob": "06/01/1973",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 4A8",
+        "pass": "123"
+    },
+    {
+        "id": "nv054",
+        "stt": 54,
+        "name": "Trần Thị Thu Huế",
+        "dob": "08/06/1999",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 4A9",
+        "pass": "123"
+    },
+    {
+        "id": "nv055",
+        "stt": 55,
+        "name": "Phạm Thị Nụ",
+        "dob": "07/08/1984",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Giáo viên Mĩ thuật",
+        "pass": "123"
+    },
+    {
+        "id": "nv056",
+        "stt": 56,
+        "name": "Trần Thị Hải Yến",
+        "dob": "26/09/1979",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Giáo viên Âm nhạc",
+        "pass": "123"
+    },
+    {
+        "id": "nv057",
+        "stt": 57,
+        "name": "Lê Thị Kim Oanh",
+        "dob": "28/10/1991",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Giáo viên GDTC",
+        "pass": "123"
+    },
+    {
+        "id": "nv058",
+        "stt": 58,
+        "name": "Ninh Thị Ngà",
+        "dob": "01/11/1994",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Giáo viên Tin học",
+        "pass": "123"
+    },
+    {
+        "id": "nv059",
+        "stt": 59,
+        "name": "Nguyễn Thị Vân",
+        "dob": "24/11/1994",
+        "dept": "Tổ 4",
+        "role": "GV",
+        "title": "Giáo viên Tiếng Anh",
+        "pass": "123"
+    },
+    {
+        "id": "nv060",
+        "stt": 60,
+        "name": "Nguyễn Thị Sim",
+        "dob": "20/08/1992",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Tổ phó tổ 5, Chủ nhiệm lớp 5A1",
+        "pass": "123"
+    },
+    {
+        "id": "nv061",
+        "stt": 61,
+        "name": "Vũ Thị Hương",
+        "dob": "28/08/1992",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 5A2",
+        "pass": "123"
+    },
+    {
+        "id": "nv062",
+        "stt": 62,
+        "name": "Phạm Thị Hà",
+        "dob": "10/11/1973",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 5A3",
+        "pass": "123"
+    },
+    {
+        "id": "nv063",
+        "stt": 63,
+        "name": "Nguyễn Thị Thu Thuỷ",
+        "dob": "02/11/1977",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 5A4",
+        "pass": "123"
+    },
+    {
+        "id": "nv064",
+        "stt": 64,
+        "name": "Lê Thị Tâm",
+        "dob": "20/01/1995",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 5A5",
+        "pass": "123"
+    },
+    {
+        "id": "nv065",
+        "stt": 65,
+        "name": "Bùi Văn Hoàng",
+        "dob": "24/06/2000",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 5A6",
+        "pass": "123"
+    },
+    {
+        "id": "nv066",
+        "stt": 66,
+        "name": "Đỗ Thị Lụa",
+        "dob": "21/11/1974",
+        "dept": "Tổ 5",
+        "role": "TT",
+        "title": "Tổ trưởng tổ 5, Chủ nhiệm lớp 5A7",
+        "pass": "123"
+    },
+    {
+        "id": "nv067",
+        "stt": 67,
+        "name": "Phạm Thị Lụa",
+        "dob": "25/10/1982",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Chủ nhiệm lớp 5A8",
+        "pass": "123"
+    },
+    {
+        "id": "nv068",
+        "stt": 68,
+        "name": "Nguyễn Mạnh Kỳ",
+        "dob": "20/09/1978",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Giáo viên Âm nhạc",
+        "pass": "123"
+    },
+    {
+        "id": "nv069",
+        "stt": 69,
+        "name": "Nguyễn Thị Ngân",
+        "dob": "30/10/1992",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Giáo viên Tiếng Anh",
+        "pass": "123"
+    },
+    {
+        "id": "nv070",
+        "stt": 70,
+        "name": "Nguyễn Hồng Ngọc",
+        "dob": "10/03/1996",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Giáo viên Tiếng Anh",
+        "pass": "123"
+    },
+    {
+        "id": "nv071",
+        "stt": 71,
+        "name": "Vũ Thị Ngọc",
+        "dob": "26/01/1990",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Giáo viên Mĩ thuật",
+        "pass": "123"
+    },
+    {
+        "id": "nv072",
+        "stt": 72,
+        "name": "Nguyễn Trọng Chưởng",
+        "dob": "28/10/1991",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Giáo viên GDTC",
+        "pass": "123"
+    },
+    {
+        "id": "nv073",
+        "stt": 73,
+        "name": "Nguyễn Thị Thu Phương",
+        "dob": "02/02/1989",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Giáo viên Mĩ thuật",
+        "pass": "123"
+    },
+    {
+        "id": "nv074",
+        "stt": 74,
+        "name": "Nguyễn Ngọc Minh",
+        "dob": "08/11/2004",
+        "dept": "Tổ 5",
+        "role": "GV",
+        "title": "Giáo viên Tiếng Anh",
+        "pass": "123"
+    },
+    {
+        "id": "nv075",
+        "stt": 75,
+        "name": "Phạm Thị Tố Lan",
+        "dob": "10/06/1976",
+        "dept": "Tổ Văn phòng",
+        "role": "GV",
+        "title": "Văn thư",
+        "pass": "123"
+    },
+    {
+        "id": "nv076",
+        "stt": 76,
+        "name": "Nguyễn Thị Thảo",
+        "dob": "08/08/1983",
+        "dept": "Tổ Văn phòng",
+        "role": "NV",
+        "title": "Y tế học đường",
+        "pass": "123"
+    },
+    {
+        "id": "nv077",
+        "stt": 77,
+        "name": "Tống Thị Thảo",
+        "dob": "08/11/1983",
+        "dept": "Tổ Văn phòng",
+        "role": "NV",
+        "title": "Y tế học đường",
+        "pass": "123"
+    },
+    {
+        "id": "nv078",
+        "stt": 78,
+        "name": "Nguyễn Thị Xiêm",
+        "dob": "05/01/1983",
+        "dept": "Tổ Văn phòng",
+        "role": "TT",
+        "title": "Kế toán - Tổ trưởng",
+        "pass": "123"
+    },
+    {
+        "id": "nv079",
+        "stt": 79,
+        "name": "Mai Thị Thương Huyền",
+        "dob": "01/02/1970",
+        "dept": "Tổ Văn phòng",
+        "role": "NV",
+        "title": "Thư viện – thiết bị",
+        "pass": "123"
+    },
+    {
+        "id": "nv080",
+        "stt": 80,
+        "name": "Nguyễn Thị Thúy Hằng",
+        "dob": "04/07/1981",
+        "dept": "Tổ Văn phòng",
+        "role": "NV",
+        "title": "Thư viện – thiết bị",
+        "pass": "123"
+    }
 ];
 
-    const DEPTS = ['BGH', 'Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4', 'Tổ 5', 'Văn phòng'];
+    let REAL_STAFF = (typeof DEFAULT_STAFF !== 'undefined' && Array.isArray(DEFAULT_STAFF)) ? DEFAULT_STAFF.map((s, idx) => ({ ...s, stt: idx + 1 })) : [];
+const DEPTS = ['BGH', 'Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4', 'Tổ 5', 'Tổ Văn phòng'];
 
-    const CRITERIA = [
-      { id: 'TC1', group: 'I. Phẩm chất & Nội quy', name: 'Chấp hành chủ trương, đường lối, quy chế chuyên môn, đạo đức nhà giáo', max: 15 },
-      { id: 'TC2', group: 'I. Phẩm chất & Nội quy', name: 'Đoàn kết nội bộ, kỷ luật giờ giấc, tham gia đầy đủ họp/sinh hoạt tổ', max: 5 },
-      { id: 'TC3', group: 'II. Nhiệm vụ chuyên môn (KPI)', name: 'Thực hiện đúng chương trình, kế hoạch bài dạy và hồ sơ sổ sách', max: 25 },
-      { id: 'TC4', group: 'II. Nhiệm vụ chuyên môn (KPI)', name: 'Chất lượng học sinh, công tác chủ nhiệm/bộ môn và phụ đạo học sinh', max: 25 },
-      { id: 'TC5', group: 'III. Đổi mới & Chuyển đổi số', name: 'Ứng dụng CNTT/AI, làm đồ dùng dạy học, viết sáng kiến kinh nghiệm', max: 15 },
-      { id: 'TC6', group: 'IV. Công tác khác', name: 'Phối hợp phụ huynh, hoạt động ngoại khóa, hoàn thành nhiệm vụ đột xuất', max: 15 }
-    ];
+
+    const DOCX_CRITERIA_ROWS = {
+    "GV_VAN_HOA": [
+        {
+            "stt": "I",
+            "name": "TIÊU CHÍ CHUNG",
+            "max": 30,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1",
+            "name": "Phẩm chất chính trị, đạo đức; ý thức kỷ luật, kỷ cương",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1.1",
+            "name": "Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước, quy định của ngành và nhà trường; lập trường chính trị vững vàng.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.2",
+            "name": "Giữ gìn phẩm chất đạo đức, lối sống; thực hiện chuẩn mực đạo đức nhà giáo, quy tắc ứng xử; trung thực, khách quan, công bằng trong đánh giá học sinh.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "1.3",
+            "name": "Không tham nhũng, tiêu cực, lãng phí; không lợi dụng vị trí công tác để vụ lợi; thực hiện đúng quy định về dạy thêm, học thêm, thu – chi.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.4",
+            "name": "Đoàn kết, hợp tác; tự phê bình và phê bình; tích cực tham gia hoạt động tập thể, phong trào thi đua.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.5",
+            "name": "Chấp hành sự phân công, nội quy, quy chế, giờ giấc làm việc; báo cáo đầy đủ, trung thực; kê khai tài sản, thu nhập (nếu thuộc diện).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2",
+            "name": "Năng lực chuyên môn, nghiệp vụ; trách nhiệm; thái độ phục vụ; phối hợp",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "2.1",
+            "name": "Kiến thức chuyên môn, nghiệp vụ đáp ứng vị trí việc làm; nắm vững CT GDPT 2018, quy định đánh giá học sinh tiểu học; tự học, hoàn thành BDTX.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2.2",
+            "name": "Ứng dụng CNTT, chuyển đổi số (phần mềm quản lý, CSDL ngành, sổ điện tử, học liệu số…).",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.3",
+            "name": "Đáp ứng yêu cầu nhiệm vụ thường xuyên và nhiệm vụ đột xuất được giao.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.4",
+            "name": "Tinh thần trách nhiệm, chủ động; kịp thời điều chỉnh cách làm phù hợp yêu cầu mới.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.5",
+            "name": "Thái độ chuẩn mực với học sinh, CMHS, người đến liên hệ công tác; phối hợp tốt với đồng nghiệp, GVCN, các bộ phận, lực lượng giáo dục.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3",
+            "name": "Đổi mới, sáng tạo; dám nghĩ, dám làm, dám chịu trách nhiệm",
+            "max": 6,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "3.1",
+            "name": "Có sản phẩm, giải pháp, cách làm mới hiệu quả (đổi mới PPDH, dạy minh họa, ĐDDH, học liệu số, sáng kiến, bài viết, sản phẩm dự thi…).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3.2",
+            "name": "Chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục cụ thể.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "3.3",
+            "name": "Chủ động, tiên phong nhận và thực hiện nhiệm vụ mới, nhiệm vụ khó.",
+            "max": 1,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng I",
+            "max": 30,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "II",
+            "name": "KẾT QUẢ THỰC HIỆN NHIỆM VỤ",
+            "max": 70,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A",
+            "name": "Số lượng",
+            "max": 20,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A1",
+            "name": "Dạy đúng, đủ chương trình, kế hoạch giáo dục và thời khóa biểu; không cắt xén, dồn ép chương trình.",
+            "max": 6,
+            "scoreable": true
+        },
+        {
+            "stt": "A2",
+            "name": "Kế hoạch bài dạy đầy đủ, đúng quy định, được tổ trưởng ký duyệt đúng hạn.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "A3",
+            "name": "Hồ sơ, sổ sách theo quy định: sổ ghi đầu bài, sổ chủ nhiệm, sổ theo dõi chất lượng giáo dục (hoặc dữ liệu trên phần mềm).",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "A4",
+            "name": "Tham gia đầy đủ SHCM, dự giờ đủ số tiết; thực hiện nhiệm vụ kiêm nhiệm và nhiệm vụ khác được phân công.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "B",
+            "name": "Chất lượng",
+            "max": 40,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "B1",
+            "name": "Chất lượng giáo dục học sinh của lớp (ĐGTX, sự tiến bộ của học sinh; KTĐK Toán, Tiếng Việt).\nTháng có KTĐK: lớp bằng bình quân khối = 16 đ; mỗi 1% cao hơn +0,2 đ (tối đa 20), thấp hơn −0,2 đ (tối thiểu 10). Tháng khác: chấm theo mức độ (khoản 3 Điều 4).",
+            "max": 20,
+            "scoreable": true
+        },
+        {
+            "stt": "B2",
+            "name": "Chất lượng giờ dạy: đúng thời lượng, tích hợp, đổi mới phương pháp; kết quả dự giờ, kiểm tra chuyên môn.",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "B3",
+            "name": "Công tác chủ nhiệm: nền nếp, an toàn, vệ sinh lớp học; phối hợp CMHS; kết quả xếp nhóm thi đua lớp.",
+            "max": 6,
+            "scoreable": true
+        },
+        {
+            "stt": "B4",
+            "name": "Bồi dưỡng học sinh năng khiếu; giúp đỡ học sinh gặp khó khăn; giáo dục hòa nhập học sinh khuyết tật (nếu có).",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "C",
+            "name": "Tiến độ",
+            "max": 10,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "C1",
+            "name": "Nộp kế hoạch bài dạy, hồ sơ, báo cáo đúng thời hạn.",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "C2",
+            "name": "Cập nhật kết quả đánh giá học sinh, dữ liệu lên phần mềm, CSDL ngành đúng thời hạn.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "C3",
+            "name": "Hoàn thành nhiệm vụ đột xuất đúng thời gian yêu cầu.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng II",
+            "max": 70,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "TỔNG ĐIỂM THÁNG (I + II)",
+            "name": "",
+            "max": 100,
+            "isTotal": true,
+            "scoreable": false
+        }
+    ],
+    "GV_BO_MON": [
+        {
+            "stt": "I",
+            "name": "TIÊU CHÍ CHUNG (Điều 5)",
+            "max": 30,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1",
+            "name": "Phẩm chất chính trị, đạo đức; ý thức kỷ luật, kỷ cương",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1.1",
+            "name": "Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước, quy định của ngành và nhà trường; lập trường chính trị vững vàng.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.2",
+            "name": "Giữ gìn phẩm chất đạo đức, lối sống; thực hiện chuẩn mực đạo đức nhà giáo, quy tắc ứng xử; trung thực, khách quan, công bằng trong đánh giá học sinh.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "1.3",
+            "name": "Không tham nhũng, tiêu cực, lãng phí; không lợi dụng vị trí công tác để vụ lợi; thực hiện đúng quy định về dạy thêm, học thêm, thu – chi.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.4",
+            "name": "Đoàn kết, hợp tác; tự phê bình và phê bình; tích cực tham gia hoạt động tập thể, phong trào thi đua.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.5",
+            "name": "Chấp hành sự phân công, nội quy, quy chế, giờ giấc làm việc; báo cáo đầy đủ, trung thực; kê khai tài sản, thu nhập (nếu thuộc diện).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2",
+            "name": "Năng lực chuyên môn, nghiệp vụ; trách nhiệm; thái độ phục vụ; phối hợp",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "2.1",
+            "name": "Kiến thức chuyên môn, nghiệp vụ đáp ứng vị trí việc làm; nắm vững CT GDPT 2018, quy định đánh giá học sinh tiểu học; tự học, hoàn thành BDTX.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2.2",
+            "name": "Ứng dụng CNTT, chuyển đổi số (phần mềm quản lý, CSDL ngành, sổ điện tử, học liệu số…).",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.3",
+            "name": "Đáp ứng yêu cầu nhiệm vụ thường xuyên và nhiệm vụ đột xuất được giao.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.4",
+            "name": "Tinh thần trách nhiệm, chủ động; kịp thời điều chỉnh cách làm phù hợp yêu cầu mới.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.5",
+            "name": "Thái độ chuẩn mực với học sinh, CMHS, người đến liên hệ công tác; phối hợp tốt với đồng nghiệp, GVCN, các bộ phận, lực lượng giáo dục.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3",
+            "name": "Đổi mới, sáng tạo; dám nghĩ, dám làm, dám chịu trách nhiệm",
+            "max": 6,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "3.1",
+            "name": "Có sản phẩm, giải pháp, cách làm mới hiệu quả (đổi mới PPDH, dạy minh họa, ĐDDH, học liệu số, sáng kiến, bài viết, sản phẩm dự thi…).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3.2",
+            "name": "Chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục cụ thể.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "3.3",
+            "name": "Chủ động, tiên phong nhận và thực hiện nhiệm vụ mới, nhiệm vụ khó.",
+            "max": 1,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng I",
+            "max": 30,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "II",
+            "name": "KẾT QUẢ THỰC HIỆN NHIỆM VỤ (Điều 7)",
+            "max": 70,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A",
+            "name": "Số lượng",
+            "max": 20,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A1",
+            "name": "Dạy đúng, đủ chương trình môn học và thời khóa biểu được phân công.",
+            "max": 8,
+            "scoreable": true
+        },
+        {
+            "stt": "A2",
+            "name": "Kế hoạch bài dạy đầy đủ, đúng quy định, được tổ trưởng ký duyệt đúng hạn.",
+            "max": 6,
+            "scoreable": true
+        },
+        {
+            "stt": "A3",
+            "name": "Hồ sơ, sổ sách cá nhân theo quy định.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "A4",
+            "name": "Tham gia SHCM, dự giờ; thực hiện nhiệm vụ kiêm nhiệm, nhiệm vụ khác được phân công.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "B",
+            "name": "Chất lượng",
+            "max": 40,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "B1",
+            "name": "Thực hiện nghiêm túc quy định chuyên môn: thời lượng, tích hợp, đổi mới phương pháp; kết quả dự giờ, kiểm tra chuyên môn.",
+            "max": 15,
+            "scoreable": true
+        },
+        {
+            "stt": "B2",
+            "name": "Kiểm tra, đánh giá học sinh đúng quy định; chất lượng, sự tiến bộ của học sinh ở môn học phụ trách.",
+            "max": 8,
+            "scoreable": true
+        },
+        {
+            "stt": "B3",
+            "name": "Bồi dưỡng học sinh năng khiếu; chuẩn bị, tham gia hội thi, sân chơi (Tiếng Anh, thể chất, nghệ thuật, chữ đẹp…).",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "B4",
+            "name": "Phối hợp với GVCN và các lực lượng giáo dục trong quản lý, giáo dục học sinh; giải quyết vấn đề nền nếp, ý thức học sinh.",
+            "max": 7,
+            "scoreable": true
+        },
+        {
+            "stt": "C",
+            "name": "Tiến độ",
+            "max": 10,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "C1",
+            "name": "Chấp hành giờ giấc lên lớp; không bỏ tiết, không tự ý đổi tiết, thay đổi nhiệm vụ.",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "C2",
+            "name": "Nộp hồ sơ, báo cáo; nhập kết quả đánh giá học sinh lên phần mềm đúng thời hạn.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "C3",
+            "name": "Hoàn thành nhiệm vụ đột xuất đúng thời gian yêu cầu.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng II",
+            "max": 70,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "TỔNG ĐIỂM THÁNG (I + II)",
+            "name": "",
+            "max": 100,
+            "isTotal": true,
+            "scoreable": false
+        }
+    ],
+    "BGH": [
+        {
+            "stt": "I",
+            "name": "TIÊU CHÍ CHUNG",
+            "max": 30,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1",
+            "name": "Phẩm chất chính trị, đạo đức; ý thức kỷ luật, kỷ cương",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1.1",
+            "name": "Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước, quy định của ngành và nhà trường; lập trường chính trị vững vàng.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.2",
+            "name": "Giữ gìn phẩm chất đạo đức, lối sống; thực hiện chuẩn mực đạo đức nhà giáo, quy tắc ứng xử; trung thực, khách quan, công bằng trong đánh giá học sinh.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "1.3",
+            "name": "Không tham nhũng, tiêu cực, lãng phí; không lợi dụng vị trí công tác để vụ lợi; thực hiện đúng quy định về dạy thêm, học thêm, thu – chi.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.4",
+            "name": "Đoàn kết, hợp tác; tự phê bình và phê bình; tích cực tham gia hoạt động tập thể, phong trào thi đua.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.5",
+            "name": "Chấp hành sự phân công, nội quy, quy chế, báo cáo đầy đủ, trung thực; kê khai tài sản, thu nhập",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2",
+            "name": "Năng lực chuyên môn, nghiệp vụ; trách nhiệm; thái độ phục vụ; phối hợp",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "2.1",
+            "name": "Kiến thức chuyên môn, nghiệp vụ đáp ứng vị trí việc làm; nắm vững CT GDPT 2018, quy định đánh giá học sinh tiểu học; tự học, hoàn thành BDTX.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2.2",
+            "name": "Ứng dụng CNTT, chuyển đổi số (phần mềm quản lý, CSDL ngành, sổ điện tử, học liệu số…).",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.3",
+            "name": "Đáp ứng yêu cầu nhiệm vụ thường xuyên và nhiệm vụ đột xuất được giao.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.4",
+            "name": "Tinh thần trách nhiệm, chủ động; kịp thời điều chỉnh cách làm phù hợp yêu cầu mới.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.5",
+            "name": "Thái độ chuẩn mực với học sinh, CMHS, người đến liên hệ công tác; phối hợp tốt với đồng nghiệp, GVCN, các bộ phận, lực lượng giáo dục.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3",
+            "name": "Đổi mới, sáng tạo; dám nghĩ, dám làm, dám chịu trách nhiệm",
+            "max": 6,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "3.1",
+            "name": "Có giải pháp, cách làm mới hiệu quả (đổi mới PPDH, dạy minh họa, ĐDDH, học liệu số, sáng kiến, bài viết, sản phẩm dự thi, HSNK…).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3.2",
+            "name": "Chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục cụ thể.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "3.3",
+            "name": "Chủ động, tiên phong nhận và thực hiện nhiệm vụ mới, nhiệm vụ khó.",
+            "max": 1,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng I",
+            "max": 30,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "II",
+            "name": "KẾT QUẢ THỰC HIỆN NHIỆM VỤ",
+            "max": 70,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A",
+            "name": "Số lượng, chất lượng, tiến độ thực hiện nhiệm vụ được giao",
+            "max": 25,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A1",
+            "name": "Số lượng: hoàn thành các nhiệm vụ, lĩnh vực phụ trách theo kế hoạch tháng, năm học.",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "A2",
+            "name": "Chất lượng: sản phẩm, kế hoạch, văn bản, báo cáo bảo đảm yêu cầu, hiệu quả.",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "A3",
+            "name": "Tiến độ: hoàn thành đúng thời hạn yêu cầu của cấp trên và kế hoạch nhà trường.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "B",
+            "name": "Kết quả hoạt động của nhà trường / lĩnh vực được giao phụ trách",
+            "max": 20,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "B1",
+            "name": "Kết quả thực hiện chỉ tiêu chất lượng giáo dục thuộc lĩnh vực phụ trách.",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "B2",
+            "name": "Nền nếp, kỷ cương, an toàn trường học thuộc phạm vi phụ trách.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "B3",
+            "name": "Kết quả lĩnh vực khác được giao (CSVC, tài chính, công khai, chuyển đổi số, phổ cập, kiểm định…).",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "C",
+            "name": "Khả năng tổ chức triển khai thực hiện nhiệm vụ",
+            "max": 15,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "C1",
+            "name": "Xây dựng kế hoạch; phân công nhiệm vụ rõ ràng, phù hợp; triển khai kịp thời, đúng yêu cầu.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "C2",
+            "name": "Kiểm tra, đôn đốc; phát hiện, chấn chỉnh kịp thời hạn chế; đánh giá viên chức khách quan, công bằng.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "C3",
+            "name": "Có định hướng, giải pháp khi công việc phát sinh; ứng dụng CNTT trong quản lý, điều hành.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "D",
+            "name": "Năng lực tập hợp, đoàn kết viên chức, người lao động",
+            "max": 10,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "D1",
+            "name": "Phối hợp với tổ chuyên môn, tổ văn phòng, Chi đoàn, Liên đội; điều hòa công việc giữa các bộ phận.",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "D2",
+            "name": "Lắng nghe, tiếp thu ý kiến của viên chức, người lao động; giải quyết kịp thời kiến nghị.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "D3",
+            "name": "Xây dựng môi trường làm việc dân chủ, đoàn kết, nghiêm túc, ổn định.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng II",
+            "max": 70,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "TỔNG ĐIỂM THÁNG (I + II)",
+            "name": "",
+            "max": 100,
+            "isTotal": true,
+            "scoreable": false
+        }
+    ],
+    "NHAN_VIEN": [
+        {
+            "stt": "I",
+            "name": "TIÊU CHÍ CHUNG",
+            "max": 30,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1",
+            "name": "Phẩm chất chính trị, đạo đức; ý thức kỷ luật, kỷ cương",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1.1",
+            "name": "Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước, quy định của ngành và nhà trường; lập trường chính trị vững vàng.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.2",
+            "name": "Giữ gìn phẩm chất đạo đức, lối sống; thực hiện chuẩn mực đạo đức nhà giáo, quy tắc ứng xử; trung thực, khách quan, công bằng trong đánh giá học sinh.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "1.3",
+            "name": "Không tham nhũng, tiêu cực, lãng phí; không lợi dụng vị trí công tác để vụ lợi; thực hiện đúng quy định về dạy thêm, học thêm, thu – chi.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.4",
+            "name": "Đoàn kết, hợp tác; tự phê bình và phê bình; tích cực tham gia hoạt động tập thể, phong trào thi đua.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.5",
+            "name": "Chấp hành sự phân công, nội quy, quy chế, giờ giấc làm việc; báo cáo đầy đủ, trung thực; kê khai tài sản, thu nhập (nếu thuộc diện).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2",
+            "name": "Năng lực chuyên môn, nghiệp vụ; trách nhiệm; thái độ phục vụ; phối hợp",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "2.1",
+            "name": "Kiến thức chuyên môn, nghiệp vụ đáp ứng vị trí việc làm; nắm vững CT GDPT 2018, quy định đánh giá học sinh tiểu học; tự học, hoàn thành BDTX.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2.2",
+            "name": "Ứng dụng CNTT, chuyển đổi số (phần mềm quản lý, CSDL ngành, sổ điện tử, học liệu số…).",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.3",
+            "name": "Đáp ứng yêu cầu nhiệm vụ thường xuyên và nhiệm vụ đột xuất được giao.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.4",
+            "name": "Tinh thần trách nhiệm, chủ động; kịp thời điều chỉnh cách làm phù hợp yêu cầu mới.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.5",
+            "name": "Thái độ chuẩn mực với học sinh, CMHS, người đến liên hệ công tác; phối hợp tốt với đồng nghiệp, GVCN, các bộ phận, lực lượng giáo dục.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3",
+            "name": "Đổi mới, sáng tạo; dám nghĩ, dám làm, dám chịu trách nhiệm",
+            "max": 6,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "3.1",
+            "name": "Có sản phẩm, giải pháp, cách làm mới hiệu quả (đổi mới PPDH, dạy minh họa, ĐDDH, học liệu số, sáng kiến, bài viết, sản phẩm dự thi…).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3.2",
+            "name": "Chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục cụ thể.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "3.3",
+            "name": "Chủ động, tiên phong nhận và thực hiện nhiệm vụ mới, nhiệm vụ khó.",
+            "max": 1,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng I",
+            "max": 30,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "II",
+            "name": "KẾT QUẢ THỰC HIỆN NHIỆM VỤ",
+            "max": 70,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A",
+            "name": "Số lượng",
+            "max": 20,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A1",
+            "name": "Thực hiện đầy đủ công việc theo vị trí việc làm, bản mô tả công việc được giao.",
+            "max": 12,
+            "scoreable": true
+        },
+        {
+            "stt": "A2",
+            "name": "Hồ sơ, sổ sách theo quy định của vị trí việc làm.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "A3",
+            "name": "Thực hiện nhiệm vụ khác được phân công.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "B",
+            "name": "Chất lượng",
+            "max": 35,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "B1",
+            "name": "Chất lượng chuyên môn, nghiệp vụ theo vị trí việc làm",
+            "max": 25,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "☐ a) Kế toán",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Quản lý thu – chi đúng quy định, chứng từ đầy đủ, hợp lệ.",
+            "max": 12,
+            "scoreable": true,
+            "id": "B1_a1"
+        },
+        {
+            "stt": "",
+            "name": "Báo cáo tài chính chính xác.",
+            "max": 8,
+            "scoreable": true,
+            "id": "B1_a2"
+        },
+        {
+            "stt": "",
+            "name": "Công khai tài chính đúng nội dung, thời gian.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_a3"
+        },
+        {
+            "stt": "",
+            "name": "☐ b) Văn thư",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Xử lý, chuyển văn bản đi – đến kịp thời, chính xác; soạn thảo đúng thể thức.",
+            "max": 12,
+            "scoreable": true,
+            "id": "B1_b1"
+        },
+        {
+            "stt": "",
+            "name": "Lưu trữ văn bản khoa học, đánh số văn bản chính xác.",
+            "max": 8,
+            "scoreable": true,
+            "id": "B1_b2"
+        },
+        {
+            "stt": "",
+            "name": "Quản lý, sử dụng con dấu đúng quy định.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_b3"
+        },
+        {
+            "stt": "",
+            "name": "☐ c) Thư viện – thiết bị",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Sắp xếp thư viện, kho thiết bị ngăn nắp, khoa học.",
+            "max": 10,
+            "scoreable": true,
+            "id": "B1_c1"
+        },
+        {
+            "stt": "",
+            "name": "Tổ chức tốt các tiết đọc thư viện, hoạt động khuyến đọc.",
+            "max": 10,
+            "scoreable": true,
+            "id": "B1_c2"
+        },
+        {
+            "stt": "",
+            "name": "Quản lý mượn – trả, bảo quản sách, thiết bị.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_c3"
+        },
+        {
+            "stt": "",
+            "name": "☐ d) Y tế học đường",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Chăm sóc sức khỏe ban đầu, sơ cứu đúng quy định.",
+            "max": 12,
+            "scoreable": true,
+            "id": "B1_d1"
+        },
+        {
+            "stt": "",
+            "name": "Tuyên truyền phòng, chống dịch bệnh kịp thời.",
+            "max": 8,
+            "scoreable": true,
+            "id": "B1_d2"
+        },
+        {
+            "stt": "",
+            "name": "Hồ sơ sức khỏe học sinh.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_d3"
+        },
+        {
+            "stt": "",
+            "name": "☐ đ) Công nghệ thông tin, chuyển đổi số",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Quản trị dữ liệu, phần mềm: cập nhật đầy đủ, chính xác, đúng hạn CSDL ngành (trường, lớp, học sinh, đội ngũ, CSVC), học bạ số, phần mềm quản lý trường học, phổ cập; cấp, thu hồi tài khoản người dùng; đăng tin bài, công khai trên trang TTĐT trường theo quy định.\nMinh chứng: dữ liệu, thời gian cập nhật trên phần mềm; báo cáo thống kê gửi cấp trên; tin bài trên trang TTĐT.",
+            "max": 12,
+            "scoreable": true,
+            "id": "B1_dd1"
+        },
+        {
+            "stt": "",
+            "name": "Hỗ trợ kỹ thuật, chuyển đổi số: hướng dẫn giáo viên, các bộ phận sử dụng phần mềm, học bạ số, chữ ký số, học liệu số, thiết bị dạy học số (máy chiếu, ti vi, phòng tin học); xử lý hoặc báo cáo sự cố máy tính, mạng, wifi, camera trong ngày; bảo trì thiết bị định kỳ.\nMinh chứng: sổ ghi nhận yêu cầu hỗ trợ, sự cố; ý kiến giáo viên, các bộ phận.",
+            "max": 8,
+            "scoreable": true,
+            "id": "B1_dd2"
+        },
+        {
+            "stt": "",
+            "name": "Hồ sơ, an toàn thông tin: sổ theo dõi thiết bị CNTT, sự cố, bảo trì; sao lưu dữ liệu định kỳ; quản lý tài khoản, mật khẩu, phòng chống mã độc; bảo mật dữ liệu cá nhân học sinh, viên chức.\nMinh chứng: sổ theo dõi; bản sao lưu; kết quả kiểm tra.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_dd3"
+        },
+        {
+            "stt": "",
+            "name": "☐ e) Tư vấn tâm lí học đường",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Tiếp nhận, tư vấn, hỗ trợ kịp thời học sinh gặp khó khăn về tâm lí, học tập, quan hệ; phối hợp GVCN, CMHS can thiệp các trường hợp cần thiết.",
+            "max": 12,
+            "scoreable": true,
+            "id": "B1_e1"
+        },
+        {
+            "stt": "",
+            "name": "Tuyên truyền, tổ chức hoạt động giáo dục kỹ năng sống, phòng, chống bạo lực học đường, xâm hại trẻ em.",
+            "max": 8,
+            "scoreable": true,
+            "id": "B1_e2"
+        },
+        {
+            "stt": "",
+            "name": "Hồ sơ, sổ theo dõi tư vấn; bảo mật thông tin học sinh.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_e3"
+        },
+        {
+            "stt": "",
+            "name": "☐ g) Bảo vệ, phục vụ (hợp đồng lao động)",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Bảo đảm an ninh, an toàn tài sản.",
+            "max": 15,
+            "scoreable": true,
+            "id": "B1_g1"
+        },
+        {
+            "stt": "",
+            "name": "Vệ sinh khuôn viên, phòng làm việc theo phân công.",
+            "max": 10,
+            "scoreable": true,
+            "id": "B1_g2"
+        },
+        {
+            "stt": "B2",
+            "name": "Phối hợp với các thành viên trong tổ, bộ phận; phục vụ giáo viên, học sinh, cha mẹ học sinh.",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "C",
+            "name": "Tiến độ",
+            "max": 15,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "C1",
+            "name": "Báo cáo, công khai, nộp hồ sơ đúng thời gian quy định.",
+            "max": 8,
+            "scoreable": true
+        },
+        {
+            "stt": "C2",
+            "name": "Báo cáo kịp thời, đầy đủ các vấn đề phát sinh trong quá trình thực hiện nhiệm vụ.",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "C3",
+            "name": "Hoàn thành nhiệm vụ đột xuất đúng thời gian yêu cầu.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng II",
+            "max": 70,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "TỔNG ĐIỂM THÁNG (I + II)",
+            "name": "",
+            "max": 100,
+            "isTotal": true,
+            "scoreable": false
+        }
+    ],
+    "NV_KE_TOAN": [
+        {
+            "stt": "I",
+            "name": "TIÊU CHÍ CHUNG",
+            "max": 30,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1",
+            "name": "Phẩm chất chính trị, đạo đức; ý thức kỷ luật, kỷ cương",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1.1",
+            "name": "Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước, quy định của ngành và nhà trường; lập trường chính trị vững vàng.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.2",
+            "name": "Giữ gìn phẩm chất đạo đức, lối sống; thực hiện chuẩn mực đạo đức nhà giáo, quy tắc ứng xử; trung thực, khách quan, công bằng trong đánh giá học sinh.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "1.3",
+            "name": "Không tham nhũng, tiêu cực, lãng phí; không lợi dụng vị trí công tác để vụ lợi; thực hiện đúng quy định về dạy thêm, học thêm, thu – chi.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.4",
+            "name": "Đoàn kết, hợp tác; tự phê bình và phê bình; tích cực tham gia hoạt động tập thể, phong trào thi đua.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.5",
+            "name": "Chấp hành sự phân công, nội quy, quy chế, giờ giấc làm việc; báo cáo đầy đủ, trung thực; kê khai tài sản, thu nhập (nếu thuộc diện).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2",
+            "name": "Năng lực chuyên môn, nghiệp vụ; trách nhiệm; thái độ phục vụ; phối hợp",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "2.1",
+            "name": "Kiến thức chuyên môn, nghiệp vụ đáp ứng vị trí việc làm; nắm vững CT GDPT 2018, quy định đánh giá học sinh tiểu học; tự học, hoàn thành BDTX.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2.2",
+            "name": "Ứng dụng CNTT, chuyển đổi số (phần mềm quản lý, CSDL ngành, sổ điện tử, học liệu số…).",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.3",
+            "name": "Đáp ứng yêu cầu nhiệm vụ thường xuyên và nhiệm vụ đột xuất được giao.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.4",
+            "name": "Tinh thần trách nhiệm, chủ động; kịp thời điều chỉnh cách làm phù hợp yêu cầu mới.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.5",
+            "name": "Thái độ chuẩn mực với học sinh, CMHS, người đến liên hệ công tác; phối hợp tốt với đồng nghiệp, GVCN, các bộ phận, lực lượng giáo dục.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3",
+            "name": "Đổi mới, sáng tạo; dám nghĩ, dám làm, dám chịu trách nhiệm",
+            "max": 6,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "3.1",
+            "name": "Có sản phẩm, giải pháp, cách làm mới hiệu quả (đổi mới PPDH, dạy minh họa, ĐDDH, học liệu số, sáng kiến, bài viết, sản phẩm dự thi…).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3.2",
+            "name": "Chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục cụ thể.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "3.3",
+            "name": "Chủ động, tiên phong nhận và thực hiện nhiệm vụ mới, nhiệm vụ khó.",
+            "max": 1,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng I",
+            "max": 30,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "II",
+            "name": "KẾT QUẢ THỰC HIỆN NHIỆM VỤ",
+            "max": 70,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A",
+            "name": "Số lượng",
+            "max": 20,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A1",
+            "name": "Thực hiện đầy đủ công việc theo vị trí việc làm, bản mô tả công việc được giao.",
+            "max": 12,
+            "scoreable": true
+        },
+        {
+            "stt": "A2",
+            "name": "Hồ sơ, sổ sách theo quy định của vị trí việc làm.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "A3",
+            "name": "Thực hiện nhiệm vụ khác được phân công.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "B",
+            "name": "Chất lượng",
+            "max": 35,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "B1",
+            "name": "Chất lượng chuyên môn, nghiệp vụ theo vị trí việc làm",
+            "max": 25,
+            "scoreable": false,
+            "isSub": true
+        },
+        {
+            "stt": "",
+            "name": "☑ a) Kế toán",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Quản lý thu – chi đúng quy định, chứng từ đầy đủ, hợp lệ.",
+            "max": 12,
+            "scoreable": true,
+            "id": "B1_a1"
+        },
+        {
+            "stt": "",
+            "name": "Báo cáo tài chính chính xác.",
+            "max": 8,
+            "scoreable": true,
+            "id": "B1_a2"
+        },
+        {
+            "stt": "",
+            "name": "Công khai tài chính đúng nội dung, thời gian.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_a3"
+        },
+        {
+            "stt": "B2",
+            "name": "Phối hợp với các thành viên trong tổ, bộ phận; phục vụ giáo viên, học sinh, cha mẹ học sinh.",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "C",
+            "name": "Tiến độ",
+            "max": 15,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "C1",
+            "name": "Báo cáo, công khai, nộp hồ sơ đúng thời gian quy định.",
+            "max": 8,
+            "scoreable": true
+        },
+        {
+            "stt": "C2",
+            "name": "Báo cáo kịp thời, đầy đủ các vấn đề phát sinh trong quá trình thực hiện nhiệm vụ.",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "C3",
+            "name": "Hoàn thành nhiệm vụ đột xuất đúng thời gian yêu cầu.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng II",
+            "max": 70,
+            "isSubtotal": true,
+            "scoreable": false
+        }
+    ],
+    "NV_VAN_THU": [
+        {
+            "stt": "I",
+            "name": "TIÊU CHÍ CHUNG",
+            "max": 30,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1",
+            "name": "Phẩm chất chính trị, đạo đức; ý thức kỷ luật, kỷ cương",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1.1",
+            "name": "Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước, quy định của ngành và nhà trường; lập trường chính trị vững vàng.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.2",
+            "name": "Giữ gìn phẩm chất đạo đức, lối sống; thực hiện chuẩn mực đạo đức nhà giáo, quy tắc ứng xử; trung thực, khách quan, công bằng trong đánh giá học sinh.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "1.3",
+            "name": "Không tham nhũng, tiêu cực, lãng phí; không lợi dụng vị trí công tác để vụ lợi; thực hiện đúng quy định về dạy thêm, học thêm, thu – chi.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.4",
+            "name": "Đoàn kết, hợp tác; tự phê bình và phê bình; tích cực tham gia hoạt động tập thể, phong trào thi đua.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.5",
+            "name": "Chấp hành sự phân công, nội quy, quy chế, giờ giấc làm việc; báo cáo đầy đủ, trung thực; kê khai tài sản, thu nhập (nếu thuộc diện).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2",
+            "name": "Năng lực chuyên môn, nghiệp vụ; trách nhiệm; thái độ phục vụ; phối hợp",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "2.1",
+            "name": "Kiến thức chuyên môn, nghiệp vụ đáp ứng vị trí việc làm; nắm vững CT GDPT 2018, quy định đánh giá học sinh tiểu học; tự học, hoàn thành BDTX.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2.2",
+            "name": "Ứng dụng CNTT, chuyển đổi số (phần mềm quản lý, CSDL ngành, sổ điện tử, học liệu số…).",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.3",
+            "name": "Đáp ứng yêu cầu nhiệm vụ thường xuyên và nhiệm vụ đột xuất được giao.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.4",
+            "name": "Tinh thần trách nhiệm, chủ động; kịp thời điều chỉnh cách làm phù hợp yêu cầu mới.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.5",
+            "name": "Thái độ chuẩn mực với học sinh, CMHS, người đến liên hệ công tác; phối hợp tốt với đồng nghiệp, GVCN, các bộ phận, lực lượng giáo dục.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3",
+            "name": "Đổi mới, sáng tạo; dám nghĩ, dám làm, dám chịu trách nhiệm",
+            "max": 6,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "3.1",
+            "name": "Có sản phẩm, giải pháp, cách làm mới hiệu quả (đổi mới PPDH, dạy minh họa, ĐDDH, học liệu số, sáng kiến, bài viết, sản phẩm dự thi…).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3.2",
+            "name": "Chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục cụ thể.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "3.3",
+            "name": "Chủ động, tiên phong nhận và thực hiện nhiệm vụ mới, nhiệm vụ khó.",
+            "max": 1,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng I",
+            "max": 30,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "II",
+            "name": "KẾT QUẢ THỰC HIỆN NHIỆM VỤ",
+            "max": 70,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A",
+            "name": "Số lượng",
+            "max": 20,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A1",
+            "name": "Thực hiện đầy đủ công việc theo vị trí việc làm, bản mô tả công việc được giao.",
+            "max": 12,
+            "scoreable": true
+        },
+        {
+            "stt": "A2",
+            "name": "Hồ sơ, sổ sách theo quy định của vị trí việc làm.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "A3",
+            "name": "Thực hiện nhiệm vụ khác được phân công.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "B",
+            "name": "Chất lượng",
+            "max": 35,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "B1",
+            "name": "Chất lượng chuyên môn, nghiệp vụ theo vị trí việc làm",
+            "max": 25,
+            "scoreable": false,
+            "isSub": true
+        },
+        {
+            "stt": "",
+            "name": "☑ b) Văn thư",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Xử lý, chuyển văn bản đi – đến kịp thời, chính xác; soạn thảo đúng thể thức.",
+            "max": 12,
+            "scoreable": true,
+            "id": "B1_b1"
+        },
+        {
+            "stt": "",
+            "name": "Lưu trữ văn bản khoa học, đánh số văn bản chính xác.",
+            "max": 8,
+            "scoreable": true,
+            "id": "B1_b2"
+        },
+        {
+            "stt": "",
+            "name": "Quản lý, sử dụng con dấu đúng quy định.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_b3"
+        },
+        {
+            "stt": "B2",
+            "name": "Phối hợp với các thành viên trong tổ, bộ phận; phục vụ giáo viên, học sinh, cha mẹ học sinh.",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "C",
+            "name": "Tiến độ",
+            "max": 15,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "C1",
+            "name": "Báo cáo, công khai, nộp hồ sơ đúng thời gian quy định.",
+            "max": 8,
+            "scoreable": true
+        },
+        {
+            "stt": "C2",
+            "name": "Báo cáo kịp thời, đầy đủ các vấn đề phát sinh trong quá trình thực hiện nhiệm vụ.",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "C3",
+            "name": "Hoàn thành nhiệm vụ đột xuất đúng thời gian yêu cầu.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng II",
+            "max": 70,
+            "isSubtotal": true,
+            "scoreable": false
+        }
+    ],
+    "NV_THU_VIEN": [
+        {
+            "stt": "I",
+            "name": "TIÊU CHÍ CHUNG",
+            "max": 30,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1",
+            "name": "Phẩm chất chính trị, đạo đức; ý thức kỷ luật, kỷ cương",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1.1",
+            "name": "Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước, quy định của ngành và nhà trường; lập trường chính trị vững vàng.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.2",
+            "name": "Giữ gìn phẩm chất đạo đức, lối sống; thực hiện chuẩn mực đạo đức nhà giáo, quy tắc ứng xử; trung thực, khách quan, công bằng trong đánh giá học sinh.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "1.3",
+            "name": "Không tham nhũng, tiêu cực, lãng phí; không lợi dụng vị trí công tác để vụ lợi; thực hiện đúng quy định về dạy thêm, học thêm, thu – chi.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.4",
+            "name": "Đoàn kết, hợp tác; tự phê bình và phê bình; tích cực tham gia hoạt động tập thể, phong trào thi đua.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.5",
+            "name": "Chấp hành sự phân công, nội quy, quy chế, giờ giấc làm việc; báo cáo đầy đủ, trung thực; kê khai tài sản, thu nhập (nếu thuộc diện).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2",
+            "name": "Năng lực chuyên môn, nghiệp vụ; trách nhiệm; thái độ phục vụ; phối hợp",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "2.1",
+            "name": "Kiến thức chuyên môn, nghiệp vụ đáp ứng vị trí việc làm; nắm vững CT GDPT 2018, quy định đánh giá học sinh tiểu học; tự học, hoàn thành BDTX.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2.2",
+            "name": "Ứng dụng CNTT, chuyển đổi số (phần mềm quản lý, CSDL ngành, sổ điện tử, học liệu số…).",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.3",
+            "name": "Đáp ứng yêu cầu nhiệm vụ thường xuyên và nhiệm vụ đột xuất được giao.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.4",
+            "name": "Tinh thần trách nhiệm, chủ động; kịp thời điều chỉnh cách làm phù hợp yêu cầu mới.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.5",
+            "name": "Thái độ chuẩn mực với học sinh, CMHS, người đến liên hệ công tác; phối hợp tốt với đồng nghiệp, GVCN, các bộ phận, lực lượng giáo dục.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3",
+            "name": "Đổi mới, sáng tạo; dám nghĩ, dám làm, dám chịu trách nhiệm",
+            "max": 6,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "3.1",
+            "name": "Có sản phẩm, giải pháp, cách làm mới hiệu quả (đổi mới PPDH, dạy minh họa, ĐDDH, học liệu số, sáng kiến, bài viết, sản phẩm dự thi…).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3.2",
+            "name": "Chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục cụ thể.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "3.3",
+            "name": "Chủ động, tiên phong nhận và thực hiện nhiệm vụ mới, nhiệm vụ khó.",
+            "max": 1,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng I",
+            "max": 30,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "II",
+            "name": "KẾT QUẢ THỰC HIỆN NHIỆM VỤ",
+            "max": 70,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A",
+            "name": "Số lượng",
+            "max": 20,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A1",
+            "name": "Thực hiện đầy đủ công việc theo vị trí việc làm, bản mô tả công việc được giao.",
+            "max": 12,
+            "scoreable": true
+        },
+        {
+            "stt": "A2",
+            "name": "Hồ sơ, sổ sách theo quy định của vị trí việc làm.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "A3",
+            "name": "Thực hiện nhiệm vụ khác được phân công.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "B",
+            "name": "Chất lượng",
+            "max": 35,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "B1",
+            "name": "Chất lượng chuyên môn, nghiệp vụ theo vị trí việc làm",
+            "max": 25,
+            "scoreable": false,
+            "isSub": true
+        },
+        {
+            "stt": "",
+            "name": "☑ c) Thư viện – thiết bị",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Sắp xếp thư viện, kho thiết bị ngăn nắp, khoa học.",
+            "max": 10,
+            "scoreable": true,
+            "id": "B1_c1"
+        },
+        {
+            "stt": "",
+            "name": "Tổ chức tốt các tiết đọc thư viện, hoạt động khuyến đọc.",
+            "max": 10,
+            "scoreable": true,
+            "id": "B1_c2"
+        },
+        {
+            "stt": "",
+            "name": "Quản lý mượn – trả, bảo quản sách, thiết bị.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_c3"
+        },
+        {
+            "stt": "B2",
+            "name": "Phối hợp với các thành viên trong tổ, bộ phận; phục vụ giáo viên, học sinh, cha mẹ học sinh.",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "C",
+            "name": "Tiến độ",
+            "max": 15,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "C1",
+            "name": "Báo cáo, công khai, nộp hồ sơ đúng thời gian quy định.",
+            "max": 8,
+            "scoreable": true
+        },
+        {
+            "stt": "C2",
+            "name": "Báo cáo kịp thời, đầy đủ các vấn đề phát sinh trong quá trình thực hiện nhiệm vụ.",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "C3",
+            "name": "Hoàn thành nhiệm vụ đột xuất đúng thời gian yêu cầu.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng II",
+            "max": 70,
+            "isSubtotal": true,
+            "scoreable": false
+        }
+    ],
+    "NV_Y_TE": [
+        {
+            "stt": "I",
+            "name": "TIÊU CHÍ CHUNG",
+            "max": 30,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1",
+            "name": "Phẩm chất chính trị, đạo đức; ý thức kỷ luật, kỷ cương",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "1.1",
+            "name": "Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước, quy định của ngành và nhà trường; lập trường chính trị vững vàng.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.2",
+            "name": "Giữ gìn phẩm chất đạo đức, lối sống; thực hiện chuẩn mực đạo đức nhà giáo, quy tắc ứng xử; trung thực, khách quan, công bằng trong đánh giá học sinh.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "1.3",
+            "name": "Không tham nhũng, tiêu cực, lãng phí; không lợi dụng vị trí công tác để vụ lợi; thực hiện đúng quy định về dạy thêm, học thêm, thu – chi.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.4",
+            "name": "Đoàn kết, hợp tác; tự phê bình và phê bình; tích cực tham gia hoạt động tập thể, phong trào thi đua.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "1.5",
+            "name": "Chấp hành sự phân công, nội quy, quy chế, giờ giấc làm việc; báo cáo đầy đủ, trung thực; kê khai tài sản, thu nhập (nếu thuộc diện).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2",
+            "name": "Năng lực chuyên môn, nghiệp vụ; trách nhiệm; thái độ phục vụ; phối hợp",
+            "max": 12,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "2.1",
+            "name": "Kiến thức chuyên môn, nghiệp vụ đáp ứng vị trí việc làm; nắm vững CT GDPT 2018, quy định đánh giá học sinh tiểu học; tự học, hoàn thành BDTX.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "2.2",
+            "name": "Ứng dụng CNTT, chuyển đổi số (phần mềm quản lý, CSDL ngành, sổ điện tử, học liệu số…).",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.3",
+            "name": "Đáp ứng yêu cầu nhiệm vụ thường xuyên và nhiệm vụ đột xuất được giao.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.4",
+            "name": "Tinh thần trách nhiệm, chủ động; kịp thời điều chỉnh cách làm phù hợp yêu cầu mới.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "2.5",
+            "name": "Thái độ chuẩn mực với học sinh, CMHS, người đến liên hệ công tác; phối hợp tốt với đồng nghiệp, GVCN, các bộ phận, lực lượng giáo dục.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3",
+            "name": "Đổi mới, sáng tạo; dám nghĩ, dám làm, dám chịu trách nhiệm",
+            "max": 6,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "3.1",
+            "name": "Có sản phẩm, giải pháp, cách làm mới hiệu quả (đổi mới PPDH, dạy minh họa, ĐDDH, học liệu số, sáng kiến, bài viết, sản phẩm dự thi…).",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "3.2",
+            "name": "Chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục cụ thể.",
+            "max": 2,
+            "scoreable": true
+        },
+        {
+            "stt": "3.3",
+            "name": "Chủ động, tiên phong nhận và thực hiện nhiệm vụ mới, nhiệm vụ khó.",
+            "max": 1,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng I",
+            "max": 30,
+            "isSubtotal": true,
+            "scoreable": false
+        },
+        {
+            "stt": "II",
+            "name": "KẾT QUẢ THỰC HIỆN NHIỆM VỤ",
+            "max": 70,
+            "isHeader": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A",
+            "name": "Số lượng",
+            "max": 20,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "A1",
+            "name": "Thực hiện đầy đủ công việc theo vị trí việc làm, bản mô tả công việc được giao.",
+            "max": 12,
+            "scoreable": true
+        },
+        {
+            "stt": "A2",
+            "name": "Hồ sơ, sổ sách theo quy định của vị trí việc làm.",
+            "max": 5,
+            "scoreable": true
+        },
+        {
+            "stt": "A3",
+            "name": "Thực hiện nhiệm vụ khác được phân công.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "B",
+            "name": "Chất lượng",
+            "max": 35,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "B1",
+            "name": "Chất lượng chuyên môn, nghiệp vụ theo vị trí việc làm",
+            "max": 25,
+            "scoreable": false,
+            "isSub": true
+        },
+        {
+            "stt": "",
+            "name": "☑ d) Y tế học đường",
+            "max": null,
+            "isSub": true,
+            "scoreable": false
+        },
+        {
+            "stt": "",
+            "name": "Chăm sóc sức khỏe ban đầu, sơ cứu đúng quy định.",
+            "max": 12,
+            "scoreable": true,
+            "id": "B1_d1"
+        },
+        {
+            "stt": "",
+            "name": "Tuyên truyền phòng, chống dịch bệnh kịp thời.",
+            "max": 8,
+            "scoreable": true,
+            "id": "B1_d2"
+        },
+        {
+            "stt": "",
+            "name": "Hồ sơ sức khỏe học sinh.",
+            "max": 5,
+            "scoreable": true,
+            "id": "B1_d3"
+        },
+        {
+            "stt": "B2",
+            "name": "Phối hợp với các thành viên trong tổ, bộ phận; phục vụ giáo viên, học sinh, cha mẹ học sinh.",
+            "max": 10,
+            "scoreable": true
+        },
+        {
+            "stt": "C",
+            "name": "Tiến độ",
+            "max": 15,
+            "isGroup": true,
+            "scoreable": false
+        },
+        {
+            "stt": "C1",
+            "name": "Báo cáo, công khai, nộp hồ sơ đúng thời gian quy định.",
+            "max": 8,
+            "scoreable": true
+        },
+        {
+            "stt": "C2",
+            "name": "Báo cáo kịp thời, đầy đủ các vấn đề phát sinh trong quá trình thực hiện nhiệm vụ.",
+            "max": 4,
+            "scoreable": true
+        },
+        {
+            "stt": "C3",
+            "name": "Hoàn thành nhiệm vụ đột xuất đúng thời gian yêu cầu.",
+            "max": 3,
+            "scoreable": true
+        },
+        {
+            "stt": "",
+            "name": "Cộng II",
+            "max": 70,
+            "isSubtotal": true,
+            "scoreable": false
+        }
+    ]
+};const CRITERIA_BY_GROUP = {
+      GV_VAN_HOA: DOCX_CRITERIA_ROWS.GV_VAN_HOA,
+      GV_BO_MON: DOCX_CRITERIA_ROWS.GV_BO_MON,
+      BGH: DOCX_CRITERIA_ROWS.BGH,
+      NHAN_VIEN: DOCX_CRITERIA_ROWS.NHAN_VIEN,
+      NV_KE_TOAN: DOCX_CRITERIA_ROWS.NV_KE_TOAN,
+      NV_VAN_THU: DOCX_CRITERIA_ROWS.NV_VAN_THU,
+      NV_THU_VIEN: DOCX_CRITERIA_ROWS.NV_THU_VIEN,
+      NV_Y_TE: DOCX_CRITERIA_ROWS.NV_Y_TE
+    };
+    window.CRITERIA_BY_GROUP = CRITERIA_BY_GROUP;
+
+    function getCriteriaGroupKey(user) {
+      if (!user) return 'GV_VAN_HOA';
+      if (user.role === 'BGH' || user.dept === 'BGH') return 'BGH';
+      const uid = (user.id || '').toLowerCase();
+      const title = (user.title || '').toLowerCase();
+      if (uid === 'nv078' || title.includes('kế toán')) return 'NV_KE_TOAN';
+      if (uid === 'nv075' || title.includes('văn thư')) return 'NV_VAN_THU';
+      if (uid === 'nv079' || uid === 'nv080' || title.includes('thư viện') || title.includes('thiết bị')) return 'NV_THU_VIEN';
+      if (uid === 'nv076' || uid === 'nv077' || title.includes('y tế')) return 'NV_Y_TE';
+      if (user.dept === 'Tổ Văn phòng' || user.dept === 'VP' || title.includes('bảo vệ') || title.includes('nhân viên')) {
+        return 'NHAN_VIEN';
+      }
+      if (title.includes('tiếng anh') || title.includes('gdtc') || title.includes('thể chất') || title.includes('mĩ thuật') || title.includes('mỹ thuật') || title.includes('âm nhạc') || title.includes('tin học') || title.includes('môn ít giờ')) {
+        return 'GV_BO_MON';
+      }
+      return 'GV_VAN_HOA';
+    }
+
+    function getCriteriaForUser(user) {
+      const key = getCriteriaGroupKey(user);
+      return CRITERIA_BY_GROUP[key] || CRITERIA_BY_GROUP.GV_VAN_HOA;
+    }
+
+    function getCriteriaGroupLabel(user) {
+      const key = getCriteriaGroupKey(user);
+      const map = {
+        GV_VAN_HOA: 'Mục 1 (Giáo viên chủ nhiệm / văn hóa - 100đ)',
+        GV_BO_MON: 'Mục 2 (Giáo viên bộ môn - 100đ)',
+        BGH: 'Mục 3 (Ban Giám hiệu - 100đ)',
+        NV_KE_TOAN: 'Mục 4a (Nhân viên Kế toán - 100đ)',
+        NV_VAN_THU: 'Mục 4b (Nhân viên Văn thư - 100đ)',
+        NV_THU_VIEN: 'Mục 4c (Nhân viên Thư viện – thiết bị - 100đ)',
+        NV_Y_TE: 'Mục 4d (Nhân viên Y tế học đường - 100đ)',
+        NHAN_VIEN: 'Mục 4 (Nhân viên / Hợp đồng - 100đ)'
+      };
+      return map[key] || 'Tiêu chí đánh giá - 100đ';
+    }
 
     const STORAGE_KEY = 'kpi_tieuhoc_v2_80';
-    const GOOGLE_SHEET_WEBAPP_URL = 'DAN_URL_UNG_DUNG_WEB_CUA_BAN_VAO_DAY';
+    const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz4_Ulfj2b0-xFDyKwOzK1qw1uzT7dBfFMlvGevexPyBIUzihSLZaFWmaRFqLUqkLt5/exec';
 
     function isCloudConfigured() {
       return Boolean(
@@ -1276,6 +3478,19 @@
         if (data && typeof data.adminPass === 'string' && data.adminPass.trim()) {
           localStorage.setItem('kpi_admin_pass_nv048', data.adminPass.trim());
         }
+        if (data && Array.isArray(data.staffList) && data.staffList.length > 0) {
+          REAL_STAFF = data.staffList.map((s, idx) => ({ ...s, stt: idx + 1 }));
+          localStorage.setItem('kpi_staff_list_v41', JSON.stringify(REAL_STAFF));
+          populateQuickLogin();
+        }
+        if (data && data.appConfig && typeof data.appConfig === 'object') {
+          localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(data.appConfig));
+          applyAppConfig(data.appConfig);
+        }
+        if (data && data.criteriaConfig && typeof data.criteriaConfig === 'object') {
+          Object.assign(CRITERIA_BY_GROUP, data.criteriaConfig);
+          localStorage.setItem(ADMIN_CRITERIA_KEY, JSON.stringify(CRITERIA_BY_GROUP));
+        }
         if (currentUser) {
           renderAll();
         }
@@ -1290,8 +3505,21 @@
     let currentUser = null;
     let currentPeriod = 'Thang_12_2026';
     let reviewingUserId = null;
+    window.currentReviewMode = 'review-tt';
+
+    function loadCustomStaff() {
+      try { localStorage.removeItem('kpi_staff_list_v41'); } catch (e) {}
+      REAL_STAFF = DEFAULT_STAFF.map((s, idx) => ({ ...s, stt: idx + 1 }));
+    }
+    function saveCustomStaff() {
+      REAL_STAFF = REAL_STAFF.map((s, idx) => ({ ...s, stt: idx + 1 }));
+      localStorage.setItem('kpi_staff_list_v41', JSON.stringify(REAL_STAFF));
+      pushToCloud('staffList', REAL_STAFF);
+      populateQuickLogin();
+    }
 
     function loadState() {
+      loadCustomStaff();
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
@@ -1320,11 +3548,32 @@
 
     function populateQuickLogin() {
       const sel = document.getElementById('quickUserSelect');
+      if (!sel) return;
+      const list = (Array.isArray(REAL_STAFF) && REAL_STAFF.length > 0)
+        ? REAL_STAFF
+        : (Array.isArray(DEFAULT_STAFF) ? DEFAULT_STAFF : []);
+      const prevVal = sel.value;
       sel.innerHTML = `<option value="">-- Chọn nhanh họ tên để điền mã --</option>` +
-        REAL_STAFF.map(s => `<option value="${s.id}">${s.stt}. ${s.name} (${s.id} - ${s.dept} - ${s.title})</option>`).join('');
-      sel.addEventListener('change', () => {
-        if (sel.value) document.getElementById('loginUser').value = sel.value;
-      });
+        list.map((s, i) => {
+          const stt = s.stt || (i + 1);
+          const dept = s.dept || '';
+          const title = s.title || '';
+          return `<option value="${s.id}">${stt}. ${s.name} (${s.id}${dept ? ' - ' + dept : ''}${title ? ' - ' + title : ''})</option>`;
+        }).join('');
+      if (prevVal) sel.value = prevVal;
+      if (!sel.dataset.boundChange) {
+        sel.dataset.boundChange = '1';
+        sel.addEventListener('change', () => {
+          if (sel.value) {
+            const inp = document.getElementById('loginUser');
+            if (inp) {
+              inp.value = sel.value;
+              inp.dispatchEvent(new Event('input', { bubbles: true }));
+              inp.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+        });
+      }
     }
 
     function showToast(msg) {
@@ -1334,9 +3583,15 @@
       setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function sumObj(obj) {
+    function sumObj(obj, user = null) {
       if (!obj) return null;
-      return CRITERIA.reduce((s, c) => s + (Number(obj[c.id]) || 0), 0);
+      const list = user ? getCriteriaForUser(user) : CRITERIA;
+      const keys = new Set(list.map(c => c.id));
+      let total = 0;
+      for (const [k, v] of Object.entries(obj)) {
+        if (keys.has(k)) total += (Number(v) || 0);
+      }
+      return total;
     }
 
     function getRank(score) {
@@ -1391,19 +3646,34 @@
     }
 
     function setupUserUI() {
-      const roleMap = { ADMIN: ['Quản trị viên', 'badge-bgh'], BGH: ['BGH', 'badge-bgh'], TT: ['Tổ trưởng/Tổ phó', 'badge-tt'], GV: ['Giáo viên/NV', 'badge-gv'] };
-      const [rLabel, rCls] = roleMap[currentUser.role];
+      if (currentUser && currentUser.id === 'nv078') {
+        currentUser.role = 'TT';
+        currentUser.dept = 'Tổ Văn phòng';
+      }
+      if (currentUser && currentUser.id === 'nv075') {
+        currentUser.role = 'NV';
+        currentUser.dept = 'Tổ Văn phòng';
+      }
+      const roleMap = { ADMIN: ['Quản trị viên', 'badge-bgh'], BGH: ['BGH', 'badge-bgh'], TT: ['Tổ trưởng/Tổ phó', 'badge-tt'], NV: ['Nhân viên', 'badge-gv'], GV: ['Giáo viên/NV', 'badge-gv'] };
+      const [rLabel, rCls] = roleMap[currentUser.role] || ['Giáo viên/NV', 'badge-gv'];
       document.getElementById('currentUserDisplay').innerHTML = `
         <strong>${currentUser.name}</strong>
         <span class="badge ${rCls}">${rLabel} • ${currentUser.dept}</span>
       `;
-      document.getElementById('tabReviewBtn').classList.toggle('hidden', currentUser.role === 'GV');
+      document.getElementById('tabReviewTtBtn').classList.toggle('hidden', currentUser.id === 'nv075' || (currentUser.role !== 'TT' && currentUser.role !== 'BGH' && currentUser.role !== 'ADMIN'));
+      document.getElementById('tabReviewBghBtn').classList.toggle('hidden', currentUser.role !== 'BGH' && currentUser.role !== 'ADMIN');
       const clearBtn = document.getElementById('clearDataBtn');
       if (clearBtn) clearBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       const chgBtn = document.getElementById('changeAdminPassBtn');
       if (chgBtn) chgBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
+      const myPassBtn = document.getElementById('changeMyPassBtn');
+      if (myPassBtn) myPassBtn.classList.toggle('hidden', currentUser.role === 'ADMIN');
       const mgBtn = document.getElementById('managePassBtn');
       if (mgBtn) mgBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
+      const stBtn = document.getElementById('manageStaffBtn');
+      if (stBtn) stBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
+const superBtn = document.getElementById('adminSuperBtn');
+if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       populateFilters();
       switchTab('self');
     }
@@ -1431,7 +3701,9 @@
       }
       currentPeriod = document.getElementById('periodSelect').value;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+      const panelId = (tab === 'review-tt' || tab === 'review-bgh') ? 'tab-review' : `tab-${tab}`;
+      if (tab === 'review-tt' || tab === 'review-bgh') window.currentReviewMode = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== panelId));
       renderAll();
       await syncFromCloud(false);
     }
@@ -1447,11 +3719,58 @@
       document.getElementById('selfPeriodLabel').textContent = periodText;
       document.getElementById('peerPeriodLabel').textContent = periodText;
       document.getElementById('summaryPeriodLabel').textContent = periodText;
-      document.getElementById('printMeta').textContent = `Họ và tên: ${currentUser.name} | Năm sinh: ${currentUser.dob} | Tổ: ${currentUser.dept} | Ghi chú: ${currentUser.title} | Kỳ: ${periodText}`;
+      const gKey = getCriteriaGroupKey(currentUser);
+      const formLabels = {
+        GV_VAN_HOA: '<strong>Mẫu 1a – Phụ lục I</strong><br/>(Dành cho giáo viên chủ nhiệm)',
+        GV_BO_MON: '<strong>Mẫu 1b – Phụ lục I</strong><br/>(Dành cho giáo viên bộ môn GDTC, Tiếng Anh, Mĩ thuật, Âm nhạc, Tin học, giáo viên dạy môn ít giờ)',
+        BGH: '<strong>Mẫu 1c – Phụ lục I</strong><br/>(Dành cho Hiệu trưởng, Phó Hiệu trưởng)',
+        NHAN_VIEN: '<strong>Mẫu 1d – Phụ lục I</strong><br/>(Dành cho nhân viên, người lao động hợp đồng)'
+      };
+      const fcEl = document.getElementById('printFormCode');
+      if (fcEl) fcEl.innerHTML = formLabels[gKey] || formLabels.GV_VAN_HOA;
+      const ppEl = document.getElementById('printPeriodText');
+      if (ppEl) ppEl.textContent = `${periodText} – Năm học 2026 – 2027`;
+      const psEl = document.getElementById('printSignName');
+      if (psEl) psEl.textContent = currentUser.name;
+      document.getElementById('printMeta').innerHTML =
+        `Họ và tên: <strong>${currentUser.name}</strong> &nbsp;&nbsp;&nbsp; Chức danh/Vị trí: ${currentUser.title}<br/>` +
+        `Tổ chuyên môn: <strong>${currentUser.dept}</strong> &nbsp;&nbsp;&nbsp; Năm sinh: ${currentUser.dob}`;
       renderSelfTab();
       renderPeerTab();
       if (currentUser.role !== 'GV') renderReviewTab();
       renderSummaryTab();
+    }
+
+    const EVIDENCE_CATALOG = [
+      "Đi muộn, về sớm, vào lớp muộn, ra lớp sớm không có lý do chính đáng……  lần.",
+      "Bỏ tiết, bỏ buổi làm việc, tự ý đổi tiết, nhờ dạy thay không báo cáo. ……  lần.",
+      "Vắng họp Hội đồng, sinh hoạt chuyên môn, hoạt động chung không có lý do. ……  lần.",
+      "Nộp kế hoạch bài dạy, hồ sơ, báo cáo, nhập dữ liệu chậm so với thời hạn. ……  lần.",
+      "Hồ sơ, báo cáo, số liệu sai sót phải làm lại. ……  lần.",
+      "Phản ánh của học sinh, cha mẹ học sinh về thái độ, ứng xử đã được xác minh là đúng. ……  lần.",
+      "Để xảy ra mất an toàn đối với học sinh do thiếu trách nhiệm trong quản lý. ……  lần.",
+      "Vi phạm quy định về dạy thêm, học thêm, thu – chi sai quy định đã có kết luận. ……  lần.",
+      "Có…….học sinh đạt giải trong các hội thi, giao lưu do cấp trên tổ chức.",
+      "Dạy minh họa sinh hoạt chuyên môn cấp trường, cấp cụm, cấp tỉnh",
+      "Sáng kiến, giải pháp được công nhận; sản phẩm dự thi đạt giải; hoạt động hiệu quả trong công tác Đảng, đoàn thể, kiêm nhiệm",
+      "Khác…."
+];
+
+    function getEvidenceSuggestions(user, critId) {
+      return EVIDENCE_CATALOG;
+    }
+
+    function applyEvidenceSuggestion(critId, value) {
+      if (!value) return;
+      const inp = document.querySelector(`.self-link-input[data-id="${critId}"]`);
+      if (!inp) return;
+      const cur = inp.value.trim();
+      if (!cur) {
+        inp.value = value;
+      } else if (!cur.includes(value)) {
+        inp.value = cur + '; ' + value;
+      }
+      inp.focus();
     }
 
     function renderSelfTab() {
@@ -1459,39 +3778,220 @@
       document.getElementById('selfStatusLabel').textContent = `Trạng thái hiện tại: ${rec.status}`;
       document.getElementById('selfNote').value = rec.note || '';
 
-      const approved = rec.bghScores || rec.ttScores;
+      const userCriteria = getCriteriaForUser(currentUser);
+      const statusEl = document.getElementById('selfStatusLabel');
+      if (statusEl) statusEl.textContent = `Trạng thái hiện tại: ${rec.status} • Bộ tiêu chí: ${getCriteriaGroupLabel(currentUser)}`;
+      const ttScores = rec.ttScores || null;
+      const bghScores = rec.bghScores || null;
       const tbody = document.getElementById('selfCriteriaBody');
-      tbody.innerHTML = CRITERIA.map((c, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td><div style="font-size:11px;color:var(--muted);">${c.group}</div><strong>${c.name}</strong></td>
-          <td style="text-align:center;">${c.max}</td>
-          <td style="text-align:center;">
-            <input type="number" class="input-score self-score-input" data-id="${c.id}" min="0" max="${c.max}" value="${rec.scores[c.id] ?? c.max}" oninput="calcSelfTotal()" />
-          </td>
-          <td>
-            <input type="text" class="input-link self-link-input" data-id="${c.id}" value="${rec.links[c.id] || ''}" placeholder="Dán link Drive / minh chứng..." />
-          </td>
-          <td style="text-align:center;font-weight:700;color:var(--success);">${approved ? (approved[c.id] ?? '-') : '-'}</td>
-        </tr>
-      `).join('');
+      const gKey = getCriteriaGroupKey(currentUser);
+      const rows = DOCX_CRITERIA_ROWS[gKey] || DOCX_CRITERIA_ROWS.GV_VAN_HOA;
+      const isBgh = gKey === 'BGH';
 
-      document.getElementById('selfApprovedTotal').textContent = approved ? sumObj(approved) : '-';
+      const theadRow = document.querySelector('#tab-self thead tr');
+      if (theadRow) {
+        if (isBgh) {
+          theadRow.innerHTML = `
+            <th style="width:70px;">STT</th>
+            <th>Tiêu chí đánh giá</th>
+            <th style="width:90px;text-align:center;">Điểm tối đa</th>
+            <th style="width:100px;text-align:center;">Tự chấm</th>
+            <th style="width:240px;">Link minh chứng (Google Drive / Ảnh)<span class="th-subhint">Dán link, ảnh minh chứng...</span></th>
+            <th style="width:130px;text-align:center;">Cấp có thẩm quyền chấm</th>
+          `;
+        } else {
+          theadRow.innerHTML = `
+            <th style="width:70px;">STT</th>
+            <th>Tiêu chí đánh giá</th>
+            <th style="width:90px;text-align:center;">Điểm tối đa</th>
+            <th style="width:100px;text-align:center;">Tự chấm</th>
+            <th style="width:240px;">Link minh chứng (Google Drive / Ảnh)<span class="th-subhint">Dán link, ảnh minh chứng...</span></th>
+            <th style="width:115px;text-align:center;">Tổ trưởng đánh giá</th>
+            <th style="width:120px;text-align:center;">Hiệu trưởng đánh giá</th>
+          `;
+        }
+      }
+
+      let rowSeq = 0;
+      let curSection = '';
+      let curGroup = '';
+      let curSub = '';
+
+      const rowsWithMeta = rows.map((r) => {
+        if (r.stt === 'I' || r.stt === 'II') {
+          curSection = r.stt;
+          curGroup = '';
+          curSub = '';
+        } else if (['1', '2', '3', 'A', 'B', 'C', 'D'].includes(r.stt)) {
+          curGroup = r.stt;
+          curSub = '';
+        } else if (r.isSub && typeof r.name === 'string') {
+          const mSub = r.name.match(/([a-g])\)/i);
+          curSub = mSub ? mSub[1].toLowerCase() : '';
+        }
+        return { ...r, _sec: curSection, _grp: curGroup, _sub: curSub };
+      });
+
+      const ttTotalVal = ttScores ? sumObj(ttScores, currentUser) : '';
+      const bghTotalVal = bghScores ? sumObj(bghScores, currentUser) : '';
+
+      tbody.innerHTML = rowsWithMeta.filter(r => !r.isTotal).map((r) => {
+        if (r.stt === 'I' && r.isHeader) {
+          return `
+            <tr style="background:#e2e8f0;font-weight:800;">
+              <td><strong>I</strong></td>
+              <td><strong>${r.name}</strong></td>
+              <td style="text-align:center;"><strong>${r.max ?? ''}</strong></td>
+              <td style="text-align:center;color:var(--primary);" data-sum-type="sec" data-sum-key="I">0</td>
+              <td></td>
+              ${isBgh
+                ? `<td style="text-align:center;color:var(--success);">${bghScores ? '-' : ''}</td>`
+                : `<td style="text-align:center;color:var(--info);">${ttScores ? '-' : ''}</td><td style="text-align:center;color:var(--success);">${bghScores ? '-' : ''}</td>`
+              }
+            </tr>
+          `;
+        }
+        if (r.stt === 'II' && r.isHeader) {
+          return `
+            <tr style="background:#e2e8f0;font-weight:800;">
+              <td><strong>II</strong></td>
+              <td><strong>${r.name}</strong></td>
+              <td style="text-align:center;"><strong>${r.max ?? ''}</strong></td>
+              <td style="text-align:center;color:var(--primary);" data-sum-type="sec" data-sum-key="II">0</td>
+              <td></td>
+              ${isBgh
+                ? `<td style="text-align:center;color:var(--success);">${bghScores ? '-' : ''}</td>`
+                : `<td style="text-align:center;color:var(--info);">${ttScores ? '-' : ''}</td><td style="text-align:center;color:var(--success);">${bghScores ? '-' : ''}</td>`
+              }
+            </tr>
+          `;
+        }
+        if (r.isSubtotal && r.name === 'Cộng I') {
+          return `
+            <tr style="background:#eef2ff;font-weight:800;">
+              <td></td>
+              <td><strong>Cộng I</strong></td>
+              <td style="text-align:center;"><strong>${r.max ?? 30}</strong></td>
+              <td style="text-align:center;color:var(--primary);" data-sum-type="sec" data-sum-key="I">0</td>
+              <td></td>
+              ${isBgh
+                ? `<td style="text-align:center;color:var(--success);">${bghTotalVal !== '' ? bghTotalVal : '-'}</td>`
+                : `<td style="text-align:center;color:var(--info);">${ttTotalVal !== '' ? ttTotalVal : '-'}</td><td style="text-align:center;color:var(--success);">${bghTotalVal !== '' ? bghTotalVal : '-'}</td>`
+              }
+            </tr>
+          `;
+        }
+        if (r.isSubtotal && r.name === 'Cộng II') {
+          return `
+            <tr style="background:#eef2ff;font-weight:800;">
+              <td></td>
+              <td><strong>Cộng II</strong></td>
+              <td style="text-align:center;"><strong>${r.max ?? 70}</strong></td>
+              <td style="text-align:center;color:var(--primary);" data-sum-type="sec" data-sum-key="II">0</td>
+              <td></td>
+              ${isBgh
+                ? `<td style="text-align:center;color:var(--success);">${bghTotalVal !== '' ? bghTotalVal : '-'}</td>`
+                : `<td style="text-align:center;color:var(--info);">${ttTotalVal !== '' ? ttTotalVal : '-'}</td><td style="text-align:center;color:var(--success);">${bghTotalVal !== '' ? bghTotalVal : '-'}</td>`
+              }
+            </tr>
+          `;
+        }
+        if (r.isGroup && ['1', '2', '3', 'A', 'B', 'C', 'D'].includes(r.stt)) {
+          const secPrefix = ['1', '2', '3'].includes(r.stt) ? 'I' : 'II';
+          const grpKey = `${secPrefix}_${r.stt}`;
+          return `
+            <tr style="background:#f8fafc;font-weight:700;">
+              <td><strong>${r.stt}</strong></td>
+              <td style="white-space:pre-line;"><strong>${r.name}</strong></td>
+              <td style="text-align:center;"><strong>${r.max ?? ''}</strong></td>
+              <td style="text-align:center;color:var(--primary);" data-sum-type="grp" data-sum-key="${grpKey}">0</td>
+              <td></td>
+              ${isBgh ? '<td></td>' : '<td></td><td></td>'}
+            </tr>
+          `;
+        }
+        if (r.isSub) {
+          return `
+            <tr style="background:#fafafa;font-weight:600;">
+              <td>${r.stt}</td>
+              <td style="white-space:pre-line;">${r.name}</td>
+              <td style="text-align:center;">${r.max ?? ''}</td>
+              <td></td>
+              <td></td>
+              ${isBgh ? '<td></td>' : '<td></td><td></td>'}
+            </tr>
+          `;
+        }
+        rowSeq++;
+        const cid = r.id || r.stt || `ROW_${rowSeq}`;
+        const listId = `ev-list-${cid.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+        const suggestions = getEvidenceSuggestions(currentUser, cid);
+        const safeVal = String(rec.links[cid] || '').replace(/"/g, '&quot;');
+        const opts = suggestions.map(s => `<option value="${String(s).replace(/"/g, '&quot;')}"></option>`).join('');
+        const maxVal = Number(r.max) || 0;
+        const curVal = rec.scores[cid] ?? maxVal;
+        const grpKey = r._grp ? `${r._sec}_${r._grp}` : '';
+        return `
+          <tr>
+            <td><strong>${r.stt}</strong></td>
+            <td style="white-space:pre-line;">${r.name}</td>
+            <td style="text-align:center;">${maxVal}</td>
+            <td style="text-align:center;">
+              <input type="number" class="input-score self-score-input" data-id="${cid}" data-sec="${r._sec}" data-grp="${grpKey}" min="0" max="${maxVal}" value="${curVal}" oninput="calcSelfTotal()" />
+            </td>
+            <td>
+              <input type="text" list="${listId}" class="input-link self-link-input" data-id="${cid}" value="${safeVal}" placeholder="" />
+              <datalist id="${listId}">${opts}</datalist>
+            </td>
+            ${isBgh
+              ? `<td style="text-align:center;font-weight:700;color:var(--success);">${bghScores ? (bghScores[cid] ?? '-') : '-'}</td>`
+              : `<td style="text-align:center;font-weight:700;color:var(--info);">${ttScores ? (ttScores[cid] ?? '-') : '-'}</td><td style="text-align:center;font-weight:700;color:var(--success);">${bghScores ? (bghScores[cid] ?? '-') : '-'}</td>`
+            }
+          </tr>
+        `;
+      }).join('');
+
+      const ttTotalEl = document.getElementById('selfTtTotal');
+      if (ttTotalEl) ttTotalEl.textContent = ttScores ? sumObj(ttScores, currentUser) : '-';
+      const bghTotalEl = document.getElementById('selfBghTotal');
+      if (bghTotalEl) bghTotalEl.textContent = bghScores ? sumObj(bghScores, currentUser) : '-';
       calcSelfTotal();
     }
 
     function calcSelfTotal() {
+      const userCriteria = getCriteriaForUser(currentUser);
+      const maxTotal = userCriteria.reduce((s, c) => s + c.max, 0);
+      const maxEl = document.getElementById('selfMaxTotal');
+      if (maxEl) maxEl.textContent = maxTotal;
       let total = 0;
+      const secSums = { I: 0, II: 0 };
+      const grpSums = {};
       document.querySelectorAll('.self-score-input').forEach(inp => {
         const max = Number(inp.max);
         let v = Number(inp.value) || 0;
         if (v > max) { v = max; inp.value = max; }
         if (v < 0) { v = 0; inp.value = 0; }
         total += v;
+        const sec = inp.dataset.sec;
+        const grp = inp.dataset.grp;
+        if (sec && Object.prototype.hasOwnProperty.call(secSums, sec)) secSums[sec] += v;
+        if (grp) grpSums[grp] = (grpSums[grp] || 0) + v;
       });
-      document.getElementById('selfTotalScore').textContent = total;
-      const r = getRank(total);
-      document.getElementById('selfRankBadge').innerHTML = `Dự kiến: <span class="badge ${r.cls}">${r.label}</span>`;
+      document.querySelectorAll('[data-sum-type="sec"]').forEach(el => {
+        const k = el.dataset.sumKey;
+        el.textContent = secSums[k] ?? 0;
+      });
+      document.querySelectorAll('[data-sum-type="grp"]').forEach(el => {
+        const k = el.dataset.sumKey;
+        el.textContent = grpSums[k] ?? 0;
+      });
+      const totalEl = document.getElementById('selfTotalScore');
+      if (totalEl) totalEl.textContent = total;
+      const rankEl = document.getElementById('selfRankBadge');
+      if (rankEl) {
+        const r = getRank(total);
+        rankEl.innerHTML = `Dự kiến: <span class="badge ${r.cls}">${r.label}</span>`;
+      }
     }
 
     function saveSelfEvaluation() {
@@ -1516,43 +4016,139 @@
       showToast(`Đã gửi duyệt (${periodText}) cho ${currentUser.name}!`);
     }
 
+    const peerDrafts = {};
+
+    function updatePeerSelectedCount() {
+      const count = Object.values(peerDrafts).filter(d => d && d.checked).length;
+      const topEl = document.getElementById('peerSelectedCount');
+      const botEl = document.getElementById('peerSelectedCountBottom');
+      if (topEl) topEl.textContent = count;
+      if (botEl) botEl.textContent = count;
+    }
+
+    function onPeerDraftChange(uid, field, value) {
+      if (!peerDrafts[uid]) {
+        peerDrafts[uid] = { checked: false, score: 90, comment: '' };
+      }
+      if (field === 'checked') {
+        peerDrafts[uid].checked = Boolean(value);
+      } else if (field === 'score') {
+        let v = Number(value);
+        if (isNaN(v)) v = 0;
+        if (v > 100) v = 100;
+        if (v < 0) v = 0;
+        peerDrafts[uid].score = v;
+      } else if (field === 'comment') {
+        peerDrafts[uid].comment = value;
+        if (value.trim() && !peerDrafts[uid].checked) {
+          peerDrafts[uid].checked = true;
+          const cb = document.getElementById('peer-cb-' + uid);
+          if (cb) cb.checked = true;
+        }
+      }
+      updatePeerSelectedCount();
+    }
+
+    function toggleSelectAllPeer(checked) {
+      const q = (document.getElementById('peerSearch')?.value || '').toLowerCase();
+      const dept = document.getElementById('peerDeptFilter')?.value || '';
+      REAL_STAFF.filter(s => s.id !== currentUser.id).forEach(p => {
+        if (dept && p.dept !== dept) return;
+        if (q && !p.name.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q)) return;
+        if (!peerDrafts[p.id]) {
+          peerDrafts[p.id] = { checked: false, score: 90, comment: '' };
+        }
+        peerDrafts[p.id].checked = checked;
+      });
+      renderPeerTab();
+    }
+
     function renderPeerTab() {
-      const targetSel = document.getElementById('peerTarget');
-      const peers = REAL_STAFF.filter(s => s.id !== currentUser.id);
-      targetSel.innerHTML = peers.map(p => `<option value="${p.id}">${p.name} (${p.dept} - ${p.title})</option>`).join('');
+      const q = (document.getElementById('peerSearch')?.value || '').toLowerCase();
+      const dept = document.getElementById('peerDeptFilter')?.value || '';
+      const peers = REAL_STAFF.filter(s => {
+        if (s.id === currentUser.id) return false;
+        if (dept && s.dept !== dept) return false;
+        if (q && !s.name.toLowerCase().includes(q) && !s.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const bulkBody = document.getElementById('peerBulkTableBody');
+      if (bulkBody) {
+        bulkBody.innerHTML = peers.length
+          ? peers.map(p => {
+              const d = peerDrafts[p.id] || { checked: false, score: 90, comment: '' };
+              const safeComment = String(d.comment || '').replace(/"/g, '&quot;');
+              return `
+                <tr>
+                  <td style="text-align:center;">
+                    <input type="checkbox" id="peer-cb-${p.id}" ${d.checked ? 'checked' : ''} onchange="onPeerDraftChange('${p.id}', 'checked', this.checked)" style="width:16px;height:16px;cursor:pointer;" />
+                  </td>
+                  <td>${p.stt} / <code>${p.id}</code></td>
+                  <td><strong>${p.name}</strong></td>
+                  <td>${p.dept}</td>
+                  <td>${p.title}</td>
+                  <td style="text-align:center;">
+                    <input type="number" class="input-score" min="0" max="100" value="${d.score}" oninput="onPeerDraftChange('${p.id}', 'score', this.value)" />
+                  </td>
+                  <td>
+                    <input type="text" class="input-link" value="${safeComment}" placeholder="Minh chứng, góp ý, nhận xét, link, hình ảnh....." oninput="onPeerDraftChange('${p.id}', 'comment', this.value)" />
+                  </td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Không tìm thấy đồng nghiệp phù hợp bộ lọc.</td></tr>`;
+      }
+
+      updatePeerSelectedCount();
 
       const myPeers = state.peerReviews.filter(p => p.period === currentPeriod && p.fromId === currentUser.id);
       document.getElementById('peerHistoryBody').innerHTML = myPeers.length
         ? myPeers.map(p => {
             const t = REAL_STAFF.find(s => s.id === p.targetId);
-            return `<tr><td><strong>${t ? t.name : p.targetId}</strong></td><td>${t ? t.dept : ''}</td><td>${t ? t.title : ''}</td><td><strong>${p.score}/10</strong></td><td>${p.comment}</td></tr>`;
+            return `<tr><td><strong>${t ? t.name : p.targetId}</strong></td><td>${t ? t.dept : ''}</td><td>${t ? t.title : ''}</td><td><strong>${p.score}/100</strong></td><td>${p.comment}</td></tr>`;
           }).join('')
         : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Chưa có đánh giá chéo nào trong kỳ này.</td></tr>`;
     }
 
-    document.getElementById('peerForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const targetId = document.getElementById('peerTarget').value;
-      const score = Math.min(10, Math.max(0, Number(document.getElementById('peerScore').value) || 0));
-      const comment = document.getElementById('peerComment').value.trim();
-      state.peerReviews.push({ period: currentPeriod, fromId: currentUser.id, targetId, score, comment });
+    function submitBulkPeerReviews() {
+      const selectedEntries = Object.entries(peerDrafts).filter(([uid, d]) => d && d.checked && uid !== currentUser.id);
+      if (!selectedEntries.length) {
+        alert('Vui lòng tích chọn ít nhất 1 đồng nghiệp trước khi bấm Gửi đánh giá!');
+        return;
+      }
+
+      let added = 0;
+      selectedEntries.forEach(([targetId, d]) => {
+        const score = Math.min(100, Math.max(0, Number(d.score) || 0));
+        const comment = (d.comment || '').trim() || 'Phối hợp tốt trong công việc';
+        state.peerReviews.push({ period: currentPeriod, fromId: currentUser.id, targetId, score, comment });
+        peerDrafts[targetId] = { checked: false, score: 90, comment: '' };
+        added++;
+      });
+
       saveState();
-      document.getElementById('peerComment').value = '';
       renderPeerTab();
       renderSummaryTab();
-      showToast('Đã gửi đánh giá chéo đồng nghiệp!');
-    });
+      showToast(`Đã gửi đánh giá chéo cho ${added} đồng nghiệp trong 1 lần!`);
+    }
 
     document.getElementById('reviewSearch').addEventListener('input', renderReviewTab);
     document.getElementById('reviewDeptFilter').addEventListener('change', renderReviewTab);
 
     function renderReviewTab() {
+      if (currentUser && currentUser.id === 'nv075') { switchTab('self'); return; }
       const q = document.getElementById('reviewSearch').value.toLowerCase();
       const dept = currentUser.role === 'TT' ? currentUser.dept : document.getElementById('reviewDeptFilter').value;
-      document.getElementById('reviewScopeLabel').textContent = currentUser.role === 'TT' ? `${currentUser.dept}` : `Toàn trường (80 nhân sự)`;
+      const isBghTab = window.currentReviewMode === 'review-bgh';
+      document.getElementById('reviewScopeLabel').textContent = isBghTab
+        ? 'BGH duyệt toàn trường (' + REAL_STAFF.length + ' nhân sự)'
+        : ('Tổ trưởng duyệt • ' + (currentUser.role === 'TT' ? currentUser.dept : 'Tất cả các tổ'));
 
+      const normDept = (d) => (d || '').toString().trim().toLowerCase().replace(/^tổ\s+/, '');
+      const targetDept = normDept(dept);
       const rows = REAL_STAFF.filter(s => {
-        if (dept && s.dept !== dept) return false;
+        if (targetDept && normDept(s.dept) !== targetDept) return false;
         if (q && !s.name.toLowerCase().includes(q) && !s.id.toLowerCase().includes(q)) return false;
         return true;
       });
@@ -1593,13 +4189,15 @@
       reviewingUserId = uid;
       const u = REAL_STAFF.find(s => s.id === uid);
       const rec = state.evaluations[getEvalKey(uid)] || { scores: {}, links: {}, reviewComment: '' };
-      const existing = (currentUser.role === 'BGH' || currentUser.role === 'ADMIN') ? (rec.bghScores || rec.ttScores || rec.scores) : (rec.ttScores || rec.scores);
+      const actAsBgh = (window.currentReviewMode === 'review-bgh') && (currentUser.role === 'BGH' || currentUser.role === 'ADMIN');
+      const existing = actAsBgh ? (rec.bghScores || rec.ttScores || rec.scores) : (rec.ttScores || rec.scores);
 
-      document.getElementById('modalUserTitle').textContent = `Duyệt phiếu: ${u.name} (${u.id})`;
+      document.getElementById('modalUserTitle').textContent = `${actAsBgh ? 'BGH duyệt' : 'Tổ trưởng duyệt'}: ${u.name} (${u.id})`;
       document.getElementById('modalUserMeta').textContent = `${u.dept} • ${u.title} | Kỳ: ${currentPeriod}`;
       document.getElementById('modalComment').value = rec.reviewComment || '';
 
-      document.getElementById('modalCriteriaBody').innerHTML = CRITERIA.map(c => {
+      const targetCriteria = getCriteriaForUser(u);
+      document.getElementById('modalCriteriaBody').innerHTML = targetCriteria.map(c => {
         const link = rec.links && rec.links[c.id];
         return `
           <tr>
@@ -1628,7 +4226,7 @@
       document.querySelectorAll('.modal-score-input').forEach(inp => {
         newScores[inp.dataset.id] = Math.min(Number(inp.max), Math.max(0, Number(inp.value) || 0));
       });
-      if (currentUser.role === 'BGH' || currentUser.role === 'ADMIN') {
+      if ((window.currentReviewMode === 'review-bgh') && (currentUser.role === 'BGH' || currentUser.role === 'ADMIN')) {
         old.bghScores = newScores;
         old.status = 'Đã chốt';
       } else {
@@ -1656,8 +4254,8 @@
 
       const enriched = REAL_STAFF.map(u => {
         const rec = state.evaluations[getEvalKey(u.id)];
-        const selfT = rec ? sumObj(rec.scores) : null;
-        const finalT = rec && (rec.bghScores || rec.ttScores) ? sumObj(rec.bghScores || rec.ttScores) : selfT;
+        const selfT = rec ? sumObj(rec.scores, u) : null;
+        const finalT = rec && (rec.bghScores || rec.ttScores) ? sumObj(rec.bghScores || rec.ttScores, u) : selfT;
         const rank = getRank(finalT);
         if (rank.label === 'Xuất sắc') xs++;
         else if (rank.label === 'Tốt') tot++;
@@ -1690,21 +4288,20 @@
           <td>${u.title}</td>
           <td style="text-align:center;">${u.selfT ?? '-'}</td>
           <td style="text-align:center;"><strong>${u.finalT ?? '-'}</strong></td>
-          <td style="text-align:center;">${u.peerAvg ? `${u.peerAvg}/10` : '-'}</td>
+          
           <td><span class="badge ${u.rank.cls}">${u.rank.label}</span></td>
         </tr>
       `).join('');
     }
 
     function exportCSV() {
-      const headers = ['STT', 'Ma NV', 'Ho va ten', 'Nam sinh', 'To', 'Ghi chu', 'Ky danh gia', 'Diem tu cham', 'Diem chot', 'Diem cheo TB', 'Xep loai'];
+      const headers = ['STT', 'Ma NV', 'Ho va ten', 'Nam sinh', 'To', 'Ghi chu', 'Ky danh gia', 'Diem tu cham', 'Diem chot', 'Xep loai'];
       const rows = REAL_STAFF.map(u => {
         const rec = state.evaluations[getEvalKey(u.id)];
         const selfT = rec ? sumObj(rec.scores) : '';
-        const finalT = rec && (rec.bghScores || rec.ttScores) ? sumObj(rec.bghScores || rec.ttScores) : selfT;
+        const finalT = rec && (rec.bghScores || rec.ttScores) ? sumObj(rec.bghScores || rec.ttScores, u) : selfT;
         const rank = getRank(finalT === '' ? null : finalT).label;
-        const peer = getPeerAvg(u.id) || '';
-        return [u.stt, u.id, u.name, u.dob, u.dept, u.title, currentPeriod, selfT, finalT, peer, rank]
+        return [u.stt, u.id, u.name, u.dob, u.dept, u.title, currentPeriod, selfT, finalT, rank]
           .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
       });
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -1729,6 +4326,43 @@
       localStorage.setItem('kpi_admin_pass_nv048', cleanPass);
       pushToCloud('adminPass', cleanPass);
       showToast('Đã cập nhật mật khẩu Quản trị viên và đồng bộ lên Google Sheets!');
+    }
+
+    function changeOwnPassword() {
+      if (!currentUser) return;
+      if (currentUser.role === 'ADMIN') {
+        changeAdminPassword();
+        return;
+      }
+      const issued = getIssuedPasses();
+      const expectedPass = issued[currentUser.id] || currentUser.pass;
+
+      const oldPass = prompt(`Nhập mật khẩu hiện tại của ${currentUser.name} (${currentUser.id}):`);
+      if (oldPass === null) return;
+      if (oldPass !== expectedPass) {
+        alert('Mật khẩu hiện tại không đúng. Vui lòng thử lại hoặc liên hệ Quản trị viên (nv048) để cấp lại.');
+        return;
+      }
+
+      const newPass = prompt('Nhập mật khẩu mới (ít nhất 4 ký tự):');
+      if (newPass === null) return;
+      const cleanPass = newPass.trim();
+      if (cleanPass.length < 4) {
+        alert('Mật khẩu mới phải có ít nhất 4 ký tự.');
+        return;
+      }
+
+      const confirmPass = prompt('Nhập lại mật khẩu mới để xác nhận:');
+      if (confirmPass === null) return;
+      if (confirmPass.trim() !== cleanPass) {
+        alert('Mật khẩu xác nhận không khớp. Vui lòng thử lại.');
+        return;
+      }
+
+      issued[currentUser.id] = cleanPass;
+      localStorage.setItem('kpi_user_passwords', JSON.stringify(issued));
+      pushToCloud('issuedPasses', issued);
+      showToast('Đã đổi mật khẩu thành công và đồng bộ lên Google Sheets!');
     }
 
     function openPassManagerModal() {
@@ -1802,7 +4436,571 @@
       showToast('Đã cấp mật khẩu đồng loạt và đồng bộ lên Google Sheets!');
     }
 
+    let editingStaffId = null;
+
+    function openStaffManagerModal() {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      resetStaffForm();
+      renderStaffManagerTable();
+      document.getElementById('staffManagerModal').classList.remove('hidden');
+    }
+
+    function closeStaffManagerModal() {
+      document.getElementById('staffManagerModal').classList.add('hidden');
+    }
+
+    function resetStaffForm() {
+      editingStaffId = null;
+      document.getElementById('staffFormTitle').textContent = '➕ Thêm thành viên mới';
+      document.getElementById('sfId').value = '';
+      document.getElementById('sfId').disabled = false;
+      document.getElementById('sfName').value = '';
+      document.getElementById('sfDob').value = '';
+      document.getElementById('sfDept').value = 'Tổ 4';
+      document.getElementById('sfTitle').value = '';
+      document.getElementById('sfRole').value = 'GV';
+      document.getElementById('sfSaveBtn').textContent = '💾 Thêm thành viên';
+    }
+
+    function editStaffMember(uid) {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const u = REAL_STAFF.find(s => s.id === uid);
+      if (!u) return;
+      editingStaffId = u.id;
+      document.getElementById('staffFormTitle').textContent = `✏️ Chỉnh sửa thông tin: ${u.name} (${u.id})`;
+      document.getElementById('sfId').value = u.id;
+      document.getElementById('sfId').disabled = true;
+      document.getElementById('sfName').value = u.name || '';
+      document.getElementById('sfDob').value = u.dob || '';
+      document.getElementById('sfDept').value = u.dept || 'Tổ 4';
+      document.getElementById('sfTitle').value = u.title || '';
+      document.getElementById('sfRole').value = u.role || 'GV';
+      document.getElementById('sfSaveBtn').textContent = '💾 Cập nhật thông tin';
+    }
+
+    function saveStaffForm() {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const idVal = document.getElementById('sfId').value.trim();
+      const nameVal = document.getElementById('sfName').value.trim();
+      const dobVal = document.getElementById('sfDob').value.trim();
+      const deptVal = document.getElementById('sfDept').value;
+      const titleVal = document.getElementById('sfTitle').value.trim();
+      const roleVal = document.getElementById('sfRole').value;
+
+      if (!idVal || !nameVal) {
+        alert('Vui lòng nhập đầy đủ Mã nhân sự và Họ và tên.');
+        return;
+      }
+
+      if (editingStaffId) {
+        const idx = REAL_STAFF.findIndex(s => s.id === editingStaffId);
+        if (idx !== -1) {
+          REAL_STAFF[idx] = {
+            ...REAL_STAFF[idx],
+            name: nameVal,
+            dob: dobVal,
+            dept: deptVal,
+            title: titleVal,
+            role: roleVal
+          };
+          if (currentUser.id === editingStaffId) {
+            currentUser = { ...REAL_STAFF[idx] };
+            setupUserUI();
+          }
+          saveCustomStaff();
+          renderStaffManagerTable();
+          if (typeof renderPassManagerTable === 'function') renderPassManagerTable();
+          renderAll();
+          showToast(`Đã cập nhật thông tin cho ${nameVal} (${editingStaffId})!`);
+          resetStaffForm();
+        }
+      } else {
+        if (REAL_STAFF.some(s => s.id.toLowerCase() === idVal.toLowerCase())) {
+          alert(`Mã nhân sự "${idVal}" đã tồn tại. Vui lòng chọn mã khác hoặc bấm Sửa.`);
+          return;
+        }
+        const issued = getIssuedPasses();
+        const defaultUserPass = Object.values(issued)[0] || '123';
+        REAL_STAFF.push({
+          id: idVal,
+          stt: REAL_STAFF.length + 1,
+          name: nameVal,
+          dob: dobVal,
+          dept: deptVal,
+          title: titleVal || 'Giáo viên',
+          role: roleVal,
+          pass: defaultUserPass
+        });
+        saveCustomStaff();
+        renderStaffManagerTable();
+        if (typeof renderPassManagerTable === 'function') renderPassManagerTable();
+        renderAll();
+        showToast(`Đã thêm thành viên mới: ${nameVal} (${idVal})!`);
+        resetStaffForm();
+      }
+    }
+
+    function deleteStaffMember(uid, uname) {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      if (uid === 'nv048') {
+        alert('Không thể xóa tài khoản Quản trị viên (nv048).');
+        return;
+      }
+      if (!confirm(`Bạn có chắc muốn xóa thành viên ${uname} (${uid}) khỏi danh sách?`)) return;
+      REAL_STAFF = REAL_STAFF.filter(s => s.id !== uid);
+      saveCustomStaff();
+      renderStaffManagerTable();
+      if (typeof renderPassManagerTable === 'function') renderPassManagerTable();
+      renderAll();
+      showToast(`Đã xóa thành viên ${uname} (${uid}).`);
+    }
+
+    function resetStaffToDefault() {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      if (!confirm('Khôi phục toàn bộ danh sách thành viên về mặc định ban đầu?')) return;
+      REAL_STAFF = DEFAULT_STAFF.map((s, idx) => ({ ...s, stt: idx + 1 }));
+      try { localStorage.removeItem('kpi_staff_list_v41'); } catch (e) {}
+      pushToCloud('staffList', REAL_STAFF);
+      populateQuickLogin();
+      renderStaffManagerTable();
+      if (typeof renderPassManagerTable === 'function') renderPassManagerTable();
+      renderAll();
+      showToast('Đã khôi phục danh sách thành viên mặc định!');
+    }
+
+    function renderStaffManagerTable() {
+      const q = (document.getElementById('staffSearch')?.value || '').toLowerCase();
+      const dept = document.getElementById('staffDeptFilter')?.value || '';
+      const rows = REAL_STAFF.filter(s => {
+        if (dept && s.dept !== dept) return false;
+        if (q && !s.name.toLowerCase().includes(q) && !s.id.toLowerCase().includes(q) && !(s.title || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('staffManagerBody').innerHTML = rows.map(u => `
+        <tr>
+          <td>${u.stt} / <code>${u.id}</code></td>
+          <td><strong>${u.name}</strong></td>
+          <td>${u.dob || ''}</td>
+          <td>${u.dept}</td>
+          <td>${u.title || ''}</td>
+          <td><span class="badge badge-gv">${u.role}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="editStaffMember('${u.id}')">Sửa</button>
+            ${u.id !== 'nv048' ? `<button class="btn btn-danger btn-sm" onclick="deleteStaffMember('${u.id}', '${u.name.replace(/'/g, "\'")}')">Xóa</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+const ADMIN_CONFIG_KEY = 'kpi_app_config_v1';
+const ADMIN_CRITERIA_KEY = 'kpi_criteria_config_v4_docx_copy';
+
+function isSuperAdmin() {
+  return Boolean(currentUser && (currentUser.role === 'ADMIN' || currentUser.id === 'nv048'));
+}
+
+function getAppConfig() {
+  const defaults = {
+    appTitle: document.title || 'Phần mềm Đánh giá & Xếp loại Viên chức',
+    schoolName: 'Trường Tiểu học Vạn Thắng',
+    period: typeof currentPeriod !== 'undefined' ? currentPeriod : 'Năm học 2026 - 2027',
+    notice: ''
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(ADMIN_CONFIG_KEY) || '{}');
+    return { ...defaults, ...saved };
+  } catch (e) {
+    return defaults;
+  }
+}
+
+function applyAppConfig(cfg) {
+  if (!cfg) return;
+  if (cfg.appTitle) document.title = cfg.appTitle;
+  const schoolEl = document.getElementById('schoolNameDisplay');
+  if (schoolEl && cfg.schoolName) schoolEl.textContent = cfg.schoolName;
+  const noticeEl = document.getElementById('globalNoticeDisplay');
+  if (noticeEl) {
+    noticeEl.textContent = cfg.notice || '';
+    noticeEl.classList.toggle('hidden', !cfg.notice);
+  }
+}
+
+function openAdminSuperPanel() {
+  if (!isSuperAdmin()) {
+    alert('Chỉ Quản trị viên (nv048) mới có quyền mở bảng điều khiển này.');
+    return;
+  }
+  const cfg = getAppConfig();
+  document.getElementById('cfgAppTitle').value = cfg.appTitle || '';
+  document.getElementById('cfgSchoolName').value = cfg.schoolName || '';
+  document.getElementById('cfgPeriod').value = cfg.period || '';
+  document.getElementById('cfgWebAppUrl').value =
+    (typeof GOOGLE_SHEET_WEBAPP_URL !== 'undefined' ? GOOGLE_SHEET_WEBAPP_URL : '') || '';
+  document.getElementById('cfgNotice').value = cfg.notice || '';
+
+  switchAdminSuperTab('config');
+  document.getElementById('adminSuperPanel').classList.remove('hidden');
+}
+
+function closeAdminSuperPanel() {
+  document.getElementById('adminSuperPanel').classList.add('hidden');
+}
+
+function switchAdminSuperTab(tab) {
+  ['config', 'criteria', 'evaluations', 'backup'].forEach(t => {
+    document.getElementById('admPane' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+    document.getElementById('admTab' + t[0].toUpperCase() + t.slice(1) + 'Btn').classList.toggle('active', t === tab);
+  });
+  if (tab === 'criteria') renderAdminCriteriaEditor();
+  if (tab === 'evaluations') renderAdminEvaluationsTable();
+  if (tab === 'backup') exportAdminBackupJSON();
+}
+
+function saveAdminConfig() {
+  if (!isSuperAdmin()) return;
+  const cfg = {
+    appTitle: document.getElementById('cfgAppTitle').value.trim(),
+    schoolName: document.getElementById('cfgSchoolName').value.trim(),
+    period: document.getElementById('cfgPeriod').value.trim(),
+    notice: document.getElementById('cfgNotice').value.trim()
+  };
+  localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(cfg));
+  applyAppConfig(cfg);
+  if (typeof pushToCloud === 'function') pushToCloud('appConfig', cfg);
+
+  const newUrl = document.getElementById('cfgWebAppUrl').value.trim();
+  if (newUrl) {
+    localStorage.setItem('kpi_webapp_url_v1', newUrl);
+  }
+  showToast('Đã lưu cấu hình và gửi đồng bộ!');
+}
+
+function renderAdminCriteriaEditor() {
+  const groupKey = document.getElementById('admCriteriaGroupSelect').value;
+  const list = (typeof CRITERIA_BY_GROUP !== 'undefined' && CRITERIA_BY_GROUP[groupKey]) || [];
+  document.getElementById('admCriteriaBody').innerHTML = list.map((c, i) => `
+    <tr>
+      <td><input type="text" class="adm-crit-id" value="${c.id}" style="width:100%;" /></td>
+      <td><input type="text" class="adm-crit-name" value="${(c.name || '').replace(/"/g, '&quot;')}" style="width:100%;" /></td>
+      <td><input type="number" class="adm-crit-max" value="${Number(c.max) || 0}" min="0" style="width:100%;" /></td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeAdminCriterionRow(${i})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function addAdminCriterionRow() {
+  const groupKey = document.getElementById('admCriteriaGroupSelect').value;
+  CRITERIA_BY_GROUP[groupKey] = CRITERIA_BY_GROUP[groupKey] || [];
+  CRITERIA_BY_GROUP[groupKey].push({ id: 'TC_' + Date.now().toString().slice(-4), name: 'Tiêu chí mới', max: 5 });
+  renderAdminCriteriaEditor();
+}
+
+function removeAdminCriterionRow(index) {
+  const groupKey = document.getElementById('admCriteriaGroupSelect').value;
+  CRITERIA_BY_GROUP[groupKey].splice(index, 1);
+  renderAdminCriteriaEditor();
+}
+
+function saveAdminCriteria() {
+  if (!isSuperAdmin()) return;
+  const groupKey = document.getElementById('admCriteriaGroupSelect').value;
+  const ids = [...document.querySelectorAll('.adm-crit-id')];
+  const names = [...document.querySelectorAll('.adm-crit-name')];
+  const maxes = [...document.querySelectorAll('.adm-crit-max')];
+  CRITERIA_BY_GROUP[groupKey] = ids.map((el, i) => ({
+    id: el.value.trim() || `TC_${i + 1}`,
+    name: names[i].value.trim(),
+    max: Number(maxes[i].value) || 0
+  }));
+  localStorage.setItem(ADMIN_CRITERIA_KEY, JSON.stringify(CRITERIA_BY_GROUP));
+  if (typeof pushToCloud === 'function') pushToCloud('criteriaConfig', CRITERIA_BY_GROUP);
+  if (typeof renderAll === 'function') renderAll();
+  showToast('Đã cập nhật bộ tiêu chí và đồng bộ!');
+}
+
+function resetAdminCriteria() {
+  if (!isSuperAdmin() || !confirm('Khôi phục bộ tiêu chí mặc định?')) return;
+  localStorage.removeItem(ADMIN_CRITERIA_KEY);
+  showToast('Hãy tải lại trang để áp dụng bộ tiêu chí gốc.');
+}
+
+function renderAdminEvaluationsTable() {
+  const q = (document.getElementById('admEvalSearch')?.value || '').toLowerCase();
+  const list = (typeof REAL_STAFF !== 'undefined' ? REAL_STAFF : []).filter(u =>
+    !q || u.name.toLowerCase().includes(q) || u.id.toLowerCase().includes(q)
+  );
+  document.getElementById('admEvaluationsBody').innerHTML = list.map(u => {
+    const key = typeof getEvalKey === 'function' ? getEvalKey(u.id) : u.id;
+    const rec = state?.evaluations?.[key] || {};
+    const selfSum = typeof sumObj === 'function' ? sumObj(rec.scores, u) : '-';
+    const finalSum = rec.bghScores || rec.ttScores ? (typeof sumObj === 'function' ? sumObj(rec.bghScores || rec.ttScores, u) : '-') : '-';
+    return `
+      <tr>
+        <td><code>${u.id}</code></td>
+        <td><strong>${u.name}</strong></td>
+        <td>${rec.status || 'Chưa nộp'}</td>
+        <td>${selfSum ?? '-'}</td>
+        <td>${finalSum ?? '-'}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-sm" onclick="closeAdminSuperPanel();openReviewModal('${u.id}')">Sửa phiếu</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAdminEvaluation('${key}','${u.name.replace(/'/g, "\\'")}')">Xóa</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function deleteAdminEvaluation(key, name) {
+  if (!isSuperAdmin() || !confirm(`Xóa dữ liệu phiếu của ${name}?`)) return;
+  delete state.evaluations[key];
+  if (typeof saveState === 'function') saveState();
+  renderAdminEvaluationsTable();
+  showToast(`Đã xóa phiếu của ${name}.`);
+}
+
+function unlockAllEvaluations() {
+  if (!isSuperAdmin() || !state?.evaluations) return;
+  Object.values(state.evaluations).forEach(rec => {
+    if (rec && typeof rec === 'object') rec.locked = false;
+  });
+  if (typeof saveState === 'function') saveState();
+  renderAdminEvaluationsTable();
+  showToast('Đã mở khóa toàn bộ phiếu.');
+}
+
+function exportAdminBackupJSON() {
+  const payload = {
+    config: getAppConfig(),
+    staffList: typeof REAL_STAFF !== 'undefined' ? REAL_STAFF : [],
+    criteriaConfig: typeof CRITERIA_BY_GROUP !== 'undefined' ? CRITERIA_BY_GROUP : {},
+    state: state || {}
+  };
+  document.getElementById('admBackupTextarea').value = JSON.stringify(payload, null, 2);
+}
+
+function importAdminBackupJSON() {
+  if (!isSuperAdmin()) return;
+  try {
+    const data = JSON.parse(document.getElementById('admBackupTextarea').value);
+    if (data.config) {
+      localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(data.config));
+      applyAppConfig(data.config);
+      if (typeof pushToCloud === 'function') pushToCloud('appConfig', data.config);
+    }
+    if (Array.isArray(data.staffList) && data.staffList.length && typeof saveCustomStaff === 'function') {
+      REAL_STAFF = data.staffList;
+      saveCustomStaff();
+    }
+    if (data.criteriaConfig && typeof CRITERIA_BY_GROUP !== 'undefined') {
+      Object.assign(CRITERIA_BY_GROUP, data.criteriaConfig);
+      localStorage.setItem(ADMIN_CRITERIA_KEY, JSON.stringify(CRITERIA_BY_GROUP));
+      if (typeof pushToCloud === 'function') pushToCloud('criteriaConfig', CRITERIA_BY_GROUP);
+    }
+    if (data.state && typeof state !== 'undefined') {
+      state = data.state;
+      if (typeof saveState === 'function') saveState();
+    }
+    if (typeof renderAll === 'function') renderAll();
+    showToast('Đã nạp bản sao lưu JSON và đồng bộ!');
+  } catch (e) {
+    alert('JSON không hợp lệ: ' + e.message);
+  }
+}
+
+    // Nạp cấu hình & tiêu chí tùy chỉnh từ localStorage nếu có
+    (function initAdminOverrides() {
+      try {
+        const savedCrit = JSON.parse(localStorage.getItem(ADMIN_CRITERIA_KEY) || 'null');
+        if (savedCrit && typeof savedCrit === 'object') {
+          Object.assign(CRITERIA_BY_GROUP, savedCrit);
+        }
+      } catch (e) {}
+      try {
+        applyAppConfig(getAppConfig());
+      } catch (e) {}
+    })();
+
     loadState();
   </script>
+
+<!-- PANEL QUẢN TRỊ TOÀN QUYỀN (CHỈ ADMIN nv048) -->
+<div id="adminSuperPanel" class="modal-bg hidden" style="z-index:9999;">
+  <div class="modal" style="max-width:1040px;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">⚙️ Bảng điều khiển Quản trị toàn quyền (ADMIN)</div>
+        <p style="font-size:13px;color:var(--muted);">
+          Cập nhật cấu hình hệ thống, bộ tiêu chí, dữ liệu phiếu đánh giá và đồng bộ Google Sheets.
+        </p>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeAdminSuperPanel()">✕ Đóng</button>
+    </div>
+
+    <div class="tabs" style="margin-bottom:14px;">
+      <button class="btn btn-outline btn-sm active" id="admTabConfigBtn" onclick="switchAdminSuperTab('config')">1. Cấu hình chung</button>
+      <button class="btn btn-outline btn-sm" id="admTabCriteriaBtn" onclick="switchAdminSuperTab('criteria')">2. Tiêu chí & Thang điểm</button>
+      <button class="btn btn-outline btn-sm" id="admTabEvaluationsBtn" onclick="switchAdminSuperTab('evaluations')">3. Phiếu & Điểm toàn trường</button>
+      <button class="btn btn-outline btn-sm" id="admTabBackupBtn" onclick="switchAdminSuperTab('backup')">4. Sao lưu / JSON</button>
+    </div>
+
+    <!-- TAB 1: CẤU HÌNH CHUNG -->
+    <div id="admPaneConfig">
+      <div class="grid-2" style="gap:12px;">
+        <div class="form-group">
+          <label>Tên hệ thống / Tiêu đề trang</label>
+          <input type="text" id="cfgAppTitle" placeholder="Phần mềm Đánh giá & Xếp loại Viên chức" />
+        </div>
+        <div class="form-group">
+          <label>Tên trường / Đơn vị</label>
+          <input type="text" id="cfgSchoolName" placeholder="Trường Tiểu học Vạn Thắng" />
+        </div>
+        <div class="form-group">
+          <label>Năm học / Kỳ đánh giá</label>
+          <input type="text" id="cfgPeriod" placeholder="Năm học 2026 - 2027" />
+        </div>
+        <div class="form-group">
+          <label>URL Web App Google Sheets</label>
+          <input type="text" id="cfgWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Thông báo chung hiển thị cho người dùng</label>
+        <textarea id="cfgNotice" rows="2" placeholder="Ví dụ: Hạn nộp phiếu tự đánh giá trước ngày..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" onclick="saveAdminConfig()">💾 Lưu & Đồng bộ cấu hình</button>
+        <button class="btn btn-outline btn-sm" onclick="syncFromCloud(true)">🔄 Kéo dữ liệu từ Sheets</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: TIÊU CHÍ & THANG ĐIỂM -->
+    <div id="admPaneCriteria" class="hidden">
+      <div class="filter-bar" style="margin-bottom:10px;">
+        <select id="admCriteriaGroupSelect" onchange="renderAdminCriteriaEditor()">
+          <option value="GV_VAN_HOA">Giáo viên chủ nhiệm / văn hóa (Mục 1 + 2)</option>
+          <option value="GV_BO_MON">GV Tiếng Anh, GDTC, Mĩ thuật, Âm nhạc, Tin học & ít giờ (Mục 1 + 3)</option>
+          <option value="BGH">Cán bộ quản lý (Mục 1 + 4)</option>
+          <option value="NHAN_VIEN">Nhân viên & Hợp đồng (Mục 1 + 5)</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="addAdminCriterionRow()">+ Thêm tiêu chí</button>
+        <button class="btn btn-primary btn-sm" onclick="saveAdminCriteria()">💾 Lưu bộ tiêu chí</button>
+        <button class="btn btn-danger btn-sm" onclick="resetAdminCriteria()">↺ Khôi phục gốc</button>
+      </div>
+      <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:90px;">Mã</th>
+              <th>Nội dung tiêu chí</th>
+              <th style="width:110px;">Điểm tối đa</th>
+              <th style="width:80px;">Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="admCriteriaBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: PHIẾU & ĐIỂM TOÀN TRƯỜNG -->
+    <div id="admPaneEvaluations" class="hidden">
+      <div class="filter-bar" style="margin-bottom:10px;">
+        <input type="text" id="admEvalSearch" placeholder="Tìm mã hoặc họ tên..." oninput="renderAdminEvaluationsTable()" />
+        <button class="btn btn-outline btn-sm" onclick="unlockAllEvaluations()">🔓 Mở khóa tất cả phiếu</button>
+      </div>
+      <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã</th>
+              <th>Họ và tên</th>
+              <th>Trạng thái</th>
+              <th>Tự chấm</th>
+              <th>Duyệt</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="admEvaluationsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: SAO LƯU / JSON -->
+    <div id="admPaneBackup" class="hidden">
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-outline btn-sm" onclick="exportAdminBackupJSON()">⬇️ Xuất toàn bộ JSON</button>
+        <button class="btn btn-primary btn-sm" onclick="importAdminBackupJSON()">⬆️ Nạp JSON & Đồng bộ</button>
+      </div>
+      <textarea id="admBackupTextarea" rows="14" style="width:100%;font-family:monospace;font-size:12px;"></textarea>
+    </div>
+  </div>
+<script>
+    document.addEventListener('focusin', (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('self-link-input')) {
+        const listId = e.target.getAttribute('list');
+        if (listId) {
+          // Trigger native datalist dropdown hint on click/focus when empty
+          e.target.dataset.prevVal = e.target.value;
+        }
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('self-link-input') && !e.target.value) {
+        const listId = e.target.getAttribute('list');
+        const dl = listId ? document.getElementById(listId) : null;
+        if (dl && dl.options.length && typeof e.target.showPicker === 'function') {
+          try { e.target.showPicker(); } catch (_) {}
+        }
+      }
+    });
+</script>
+
+
+<script>
+(function() {
+  function fillQuickSelect() {
+    var sel = document.getElementById('quickUserSelect');
+    var inp = document.getElementById('loginUser');
+    if (!sel) return;
+    var staff = (typeof DEFAULT_STAFF !== 'undefined' && Array.isArray(DEFAULT_STAFF) && DEFAULT_STAFF.length)
+      ? REAL_STAFF
+      : (typeof DEFAULT_STAFF !== 'undefined' && Array.isArray(DEFAULT_STAFF) ? DEFAULT_STAFF : []);
+    if (!staff.length) return;
+    var currentVal = sel.value;
+    if (true) {
+      var htmlOpts = ['<option value="">-- Chọn nhanh họ tên để điền mã --</option>'];
+      for (var i = 0; i < staff.length; i++) {
+        var s = staff[i];
+        var stt = s.stt || (i + 1);
+        var txt = stt + '. ' + s.name + ' (' + s.id + ' - ' + (s.dept || '') + ' - ' + (s.title || '') + ')';
+        htmlOpts.push('<option value="' + s.id + '">' + txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') + '</option>');
+      }
+      sel.innerHTML = htmlOpts.join('');
+      if (currentVal) sel.value = currentVal;
+    }
+    if (!sel.dataset.boundQuick) {
+      sel.dataset.boundQuick = '1';
+      sel.addEventListener('change', function() {
+        if (sel.value && inp) {
+          inp.value = sel.value;
+          inp.focus();
+        }
+      });
+    }
+  }
+  fillQuickSelect();
+  document.addEventListener('DOMContentLoaded', fillQuickSelect);
+  window.addEventListener('load', fillQuickSelect);
+  var tries = 0;
+  var timer = setInterval(function() {
+    fillQuickSelect();
+    tries++;
+    var sel = document.getElementById('quickUserSelect');
+    if ((sel && sel.options.length > 1) || tries >= 20) clearInterval(timer);
+  }, 250);
+})();
+</script>
+
+
 </body>
 </html>
