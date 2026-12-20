@@ -3585,7 +3585,7 @@ const DEPTS = ['BGH', 'Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4', 'Tổ 5', 'Tổ V�
 
     function sumObj(obj, user = null) {
       if (!obj) return null;
-      const list = user ? getCriteriaForUser(user) : CRITERIA;
+      const list = user ? getCriteriaForUser(user) : (typeof CRITERIA_BY_GROUP !== 'undefined' ? (CRITERIA_BY_GROUP.GV_VAN_HOA || []) : []);
       const keys = new Set(list.map(c => c.id));
       let total = 0;
       for (const [k, v] of Object.entries(obj)) {
