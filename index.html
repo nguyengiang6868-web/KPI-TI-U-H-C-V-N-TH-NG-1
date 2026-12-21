@@ -4656,37 +4656,6 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       document.getElementById('modalUserMeta').textContent = `${u.dept} • ${u.title} | Kỳ: ${currentPeriod}`;
       document.getElementById('modalComment').value = rec.reviewComment || '';
 
-      // Add or update Admin target-layer selector inside reviewModal
-      let admBar = document.getElementById('adminReviewTargetBar');
-      if (!admBar) {
-        admBar = document.createElement('div');
-        admBar.id = 'adminReviewTargetBar';
-        admBar.style.cssText = 'margin:10px 0;padding:8px 12px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
-        admBar.innerHTML = `
-          <strong>Quyền Quản trị viên:</strong>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="radio" name="adminTargetLayer" value="auto" checked> Theo tab hiện tại
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="radio" name="adminTargetLayer" value="tt"> Ghi đè điểm Tổ trưởng
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="radio" name="adminTargetLayer" value="bgh"> Ghi đè điểm BGH
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="radio" name="adminTargetLayer" value="both"> Ghi đè cả Tổ trưởng &amp; BGH
-          </label>
-        `;
-        const commentWrap = document.getElementById('modalComment').parentElement;
-        commentWrap.parentElement.insertBefore(admBar, commentWrap);
-      }
-      admBar.classList.toggle('hidden', !isAdm);
-      if (isAdm) {
-        const defVal = actAsBgh ? 'bgh' : 'tt';
-        const r = admBar.querySelector(`input[name="adminTargetLayer"][value="${defVal}"]`);
-        if (r) r.checked = true;
-      }
-
       const gKey = getCriteriaGroupKey(u);
       const rows = DOCX_CRITERIA_ROWS[gKey] || DOCX_CRITERIA_ROWS.GV_VAN_HOA;
       const modalThead = document.querySelector('#reviewModal thead tr');
@@ -4809,18 +4778,7 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
         newScores[inp.dataset.id] = Math.min(Number(inp.max), Math.max(0, Number(inp.value) || 0));
       });
       const isAdm = isAdminUser();
-      const checkedLayer = isAdm ? (document.querySelector('input[name="adminTargetLayer"]:checked')?.value || 'auto') : 'auto';
-      if (isAdm && checkedLayer === 'tt') {
-        old.ttScores = newScores;
-        if (old.status !== 'Đã chốt') old.status = 'Tổ đã duyệt';
-      } else if (isAdm && checkedLayer === 'bgh') {
-        old.bghScores = newScores;
-        old.status = 'Đã chốt';
-      } else if (isAdm && checkedLayer === 'both') {
-        old.ttScores = { ...newScores };
-        old.bghScores = { ...newScores };
-        old.status = 'Đã chốt';
-      } else if ((window.currentReviewMode === 'review-bgh') && (currentUser.role === 'BGH' || isAdm)) {
+      if ((window.currentReviewMode === 'review-bgh') && (currentUser.role === 'BGH' || isAdm)) {
         old.bghScores = newScores;
         old.status = 'Đã chốt';
       } else {
