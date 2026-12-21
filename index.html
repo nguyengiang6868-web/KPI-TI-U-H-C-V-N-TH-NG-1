@@ -228,7 +228,8 @@
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
               <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ In phiếu</button>
-              <button class="btn btn-primary btn-sm" onclick="saveSelfEvaluation()">💾 Lưu & Gửi duyệt</button>
+              <button class="btn btn-outline" id="draftSelfBtn" onclick="saveDraftEvaluation()">💾 Lưu nháp</button>
+              <button class="btn btn-primary" id="submitSelfBtn" onclick="submitSelfEvaluation()">📤 Gửi duyệt</button>
             </div>
           </div>
 
@@ -4225,10 +4226,10 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
         const revTxt = rec.revisionCount ? ` • Đã chỉnh sửa gửi lại: ${rec.revisionCount} lần` : '';
         statusEl.textContent = `Trạng thái hiện tại: ${rec.status}${revTxt} • Bộ tiêu chí: ${getCriteriaGroupLabel(currentUser)}`;
       }
-      const saveBtn = document.getElementById('saveSelfBtn');
-      if (saveBtn) {
-        const alreadySent = rec.status && rec.status !== 'Chưa nộp';
-        saveBtn.textContent = alreadySent ? '🔄 Chỉnh sửa & Gửi duyệt lại' : '💾 Lưu & Gửi duyệt';
+      const submitBtn = document.getElementById('submitSelfBtn');
+      if (submitBtn) {
+        const alreadySent = rec.status && rec.status !== 'Chưa nộp' && rec.status !== 'Lưu nháp';
+        submitBtn.textContent = alreadySent ? '🔄 Gửi duyệt lại' : '📤 Gửi duyệt';
       }
       const ttScores = rec.ttScores || null;
       const bghScores = rec.bghScores || null;
@@ -4459,6 +4460,63 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
         links,
         note: document.getElementById('selfNote').value.trim(),
         updatedAt: new Date().toLocaleString('vi-VN'),
+        revisionCount: revCount,
+        status: wasSubmitted ? 'Chờ duyệt lại' : 'Chờ duyệt'
+      };
+      saveState();
+      renderAll();
+      const periodText = document.getElementById('periodSelect').selectedOptions[0].text;
+      showToast(wasSubmitted
+        ? `Đã cập nhật và gửi duyệt lại (lần ${revCount} - ${periodText}) cho ${currentUser.name}!`
+        : `Đã gửi duyệt (${periodText}) cho ${currentUser.name}!`);
+    }
+
+    function collectSelfEvalPayload() {
+      currentPeriod = document.getElementById('periodSelect').value;
+      const scores = {};
+      const links = {};
+      document.querySelectorAll('.self-score-input').forEach(inp => scores[inp.dataset.id] = Number(inp.value) || 0);
+      document.querySelectorAll('.self-link-input').forEach(inp => links[inp.dataset.id] = inp.value.trim());
+      return {
+        key: getEvalKey(currentUser.id),
+        scores,
+        links,
+        note: document.getElementById('selfNote').value.trim(),
+        updatedAt: new Date().toLocaleString('vi-VN')
+      };
+    }
+
+    function saveDraftEvaluation() {
+      const payload = collectSelfEvalPayload();
+      const old = state.evaluations[payload.key] || {};
+      const keepStatus = (old.status && old.status !== 'Chưa nộp') ? old.status : 'Lưu nháp';
+      state.evaluations[payload.key] = {
+        ...old,
+        scores: payload.scores,
+        links: payload.links,
+        note: payload.note,
+        updatedAt: payload.updatedAt,
+        savedDraftAt: payload.updatedAt,
+        status: keepStatus
+      };
+      saveState();
+      renderAll();
+      const periodText = document.getElementById('periodSelect').selectedOptions[0].text;
+      showToast(`Đã lưu nháp (${periodText}) cho ${currentUser.name} (chưa gửi duyệt)!`);
+    }
+
+    function submitSelfEvaluation() {
+      const payload = collectSelfEvalPayload();
+      const old = state.evaluations[payload.key] || {};
+      const wasSubmitted = Boolean(old.status && old.status !== 'Chưa nộp' && old.status !== 'Lưu nháp');
+      const revCount = (Number(old.revisionCount) || 0) + (wasSubmitted ? 1 : 0);
+      state.evaluations[payload.key] = {
+        ...old,
+        scores: payload.scores,
+        links: payload.links,
+        note: payload.note,
+        updatedAt: payload.updatedAt,
+        submittedAt: payload.updatedAt,
         revisionCount: revCount,
         status: wasSubmitted ? 'Chờ duyệt lại' : 'Chờ duyệt'
       };
