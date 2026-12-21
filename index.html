@@ -4591,7 +4591,7 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
     document.getElementById('reviewDeptFilter').addEventListener('change', renderReviewTab);
 
     function renderReviewTab() {
-      if (currentUser && currentUser.id === 'nv075') { switchTab('self'); return; }
+      if (currentUser && currentUser.id === 'nv075') return;
       const q = document.getElementById('reviewSearch').value.toLowerCase();
       const dept = currentUser.role === 'TT' ? currentUser.dept : document.getElementById('reviewDeptFilter').value;
       const isBghTab = window.currentReviewMode === 'review-bgh';
