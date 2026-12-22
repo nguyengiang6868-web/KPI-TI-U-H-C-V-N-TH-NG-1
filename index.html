@@ -225,6 +225,7 @@
             <div>
               <div class="card-title">Phiếu tự chấm KPI cá nhân (<span id="selfPeriodLabel"></span>)</div>
               <p style="font-size:13px;color:var(--muted);" id="selfStatusLabel">Trạng thái: Chưa nộp</p>
+              <p style="font-size:12px;color:#059669;margin-top:2px;font-weight:600;" id="selfAutoSaveIndicator">✅ Tự động lưu từng tiêu chí đang bật</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
               <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ In phiếu</button>
@@ -262,7 +263,7 @@
 
           <div class="form-group" style="margin-top:16px;">
             <label>Tự nhận xét, đề xuất của cá nhân:</label>
-            <textarea id="selfNote" rows="2" placeholder="Nhập ưu điểm, hạn chế hoặc kiến nghị..."></textarea>
+            <textarea id="selfNote" rows="2" placeholder="Nhập ưu điểm, hạn chế hoặc kiến nghị..." oninput="scheduleAutoSaveCriterion('__note__', 'note', this)" onchange="autoSaveCriterionNow('__note__', 'note', this)"></textarea>
           </div>
           <div class="print-footer">
             <div style="margin-top:14px;font-size:13px;">
@@ -3903,9 +3904,36 @@ const DEPTS = ['BGH', 'Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4', 'Tổ 5', 'Tổ V�
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.state && typeof data.state === 'object') {
+          const cloudEvals = data.state.evaluations || {};
+          const localEvals = (state && state.evaluations) ? state.evaluations : {};
+          const mergedEvals = { ...cloudEvals };
+          for (const [k, localRec] of Object.entries(localEvals)) {
+            const cloudRec = cloudEvals[k];
+            if (!cloudRec) {
+              mergedEvals[k] = localRec;
+            } else {
+              const localTs = Number(localRec.updatedAtMs) || 0;
+              const cloudTs = Number(cloudRec.updatedAtMs) || 0;
+              if (localTs > cloudTs) {
+                mergedEvals[k] = localRec;
+              }
+            }
+          }
+          const cloudPeers = Array.isArray(data.state.peerReviews) ? data.state.peerReviews : [];
+          const localPeers = Array.isArray(state.peerReviews) ? state.peerReviews : [];
+          const peerSeen = new Set();
+          const mergedPeers = [];
+          for (const pr of [...cloudPeers, ...localPeers]) {
+            if (!pr) continue;
+            const pk = pr.id || `${pr.period || ''}__${pr.fromId || ''}__${pr.targetId || ''}__${pr.score || ''}__${(pr.comment || '').trim()}`;
+            if (!peerSeen.has(pk)) {
+              peerSeen.add(pk);
+              mergedPeers.push(pr);
+            }
+          }
           state = {
-            evaluations: data.state.evaluations || {},
-            peerReviews: Array.isArray(data.state.peerReviews) ? data.state.peerReviews : []
+            evaluations: mergedEvals,
+            peerReviews: mergedPeers
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
@@ -4147,13 +4175,12 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       if (tab === 'review-tt' || tab === 'review-bgh') window.currentReviewMode = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== panelId));
       renderAll();
-      await syncFromCloud(false);
     }
 
     document.getElementById('periodSelect').addEventListener('change', async (e) => {
       currentPeriod = e.target.value;
-      renderAll();
       await syncFromCloud(false);
+      renderAll();
     });
 
     function renderAll() {
@@ -4387,10 +4414,10 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
             <td style="white-space:pre-line;">${r.name}</td>
             <td style="text-align:center;">${maxVal}</td>
             <td style="text-align:center;">
-              <input type="number" class="input-score self-score-input" data-id="${cid}" data-sec="${r._sec}" data-grp="${grpKey}" min="0" max="${maxVal}" value="${curVal}" oninput="calcSelfTotal()" />
+              <input type="number" class="input-score self-score-input" data-id="${cid}" data-sec="${r._sec}" data-grp="${grpKey}" min="0" max="${maxVal}" value="${curVal}" oninput="calcSelfTotal(); scheduleAutoSaveCriterion('${cid}', 'score', this)" onchange="autoSaveCriterionNow('${cid}', 'score', this)" />
             </td>
             <td>
-              <input type="text" list="${listId}" class="input-link self-link-input" data-id="${cid}" value="${safeVal}" placeholder="" />
+              <input type="text" list="${listId}" class="input-link self-link-input" data-id="${cid}" value="${safeVal}" placeholder="" oninput="scheduleAutoSaveCriterion('${cid}', 'link', this)" onchange="autoSaveCriterionNow('${cid}', 'link', this)" />
               <datalist id="${listId}">${opts}</datalist>
             </td>
             ${isBgh
@@ -4466,6 +4493,9 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       saveState();
       renderAll();
       const periodText = document.getElementById('periodSelect').selectedOptions[0].text;
+      setAutoSaveStatus(wasSubmitted
+        ? `✅ Đã giữ toàn bộ kết quả & gửi duyệt lại lần ${revCount} lúc ${new Date(payload.updatedAtMs).toLocaleTimeString('vi-VN')}`
+        : `✅ Đã giữ toàn bộ kết quả & gửi duyệt lúc ${new Date(payload.updatedAtMs).toLocaleTimeString('vi-VN')}`);
       showToast(wasSubmitted
         ? `Đã cập nhật và gửi duyệt lại (lần ${revCount} - ${periodText}) cho ${currentUser.name}!`
         : `Đã gửi duyệt (${periodText}) cho ${currentUser.name}!`);
@@ -4477,12 +4507,14 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       const links = {};
       document.querySelectorAll('.self-score-input').forEach(inp => scores[inp.dataset.id] = Number(inp.value) || 0);
       document.querySelectorAll('.self-link-input').forEach(inp => links[inp.dataset.id] = inp.value.trim());
+      const nowMs = Date.now();
       return {
         key: getEvalKey(currentUser.id),
         scores,
         links,
         note: document.getElementById('selfNote').value.trim(),
-        updatedAt: new Date().toLocaleString('vi-VN')
+        updatedAt: new Date(nowMs).toLocaleString('vi-VN'),
+        updatedAtMs: nowMs
       };
     }
 
@@ -4492,17 +4524,118 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       const keepStatus = (old.status && old.status !== 'Chưa nộp') ? old.status : 'Lưu nháp';
       state.evaluations[payload.key] = {
         ...old,
-        scores: payload.scores,
-        links: payload.links,
-        note: payload.note,
+        scores: { ...(old.scores || {}), ...payload.scores },
+        links: { ...(old.links || {}), ...payload.links },
+        note: payload.note || old.note || '',
         updatedAt: payload.updatedAt,
+        updatedAtMs: payload.updatedAtMs,
         savedDraftAt: payload.updatedAt,
         status: keepStatus
       };
-      saveState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      pushToCloud('upsert_eval', { key: payload.key, record: state.evaluations[payload.key] });
+      pushToCloud('state', state);
       renderAll();
       const periodText = document.getElementById('periodSelect').selectedOptions[0].text;
       showToast(`Đã lưu nháp (${periodText}) cho ${currentUser.name} (chưa gửi duyệt)!`);
+    }
+
+
+    let _autoSaveTimer = null;
+    let _cloudAutoSaveTimer = null;
+
+    function setAutoSaveStatus(text, isError = false) {
+      const el = document.getElementById('selfAutoSaveIndicator');
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isError ? '#dc2626' : '#059669';
+    }
+
+    function ensureCurrentEvalRecord() {
+      currentPeriod = document.getElementById('periodSelect').value;
+      const key = getEvalKey(currentUser.id);
+      if (!state.evaluations[key]) {
+        state.evaluations[key] = {
+          scores: {},
+          links: {},
+          note: '',
+          status: 'Lưu nháp'
+        };
+      }
+      const rec = state.evaluations[key];
+      if (!rec.scores) rec.scores = {};
+      if (!rec.links) rec.links = {};
+      return { key, rec };
+    }
+
+    function autoSaveCriterionNow(cid, fieldType, el) {
+      if (!currentUser) return;
+      if (_autoSaveTimer) {
+        clearTimeout(_autoSaveTimer);
+        _autoSaveTimer = null;
+      }
+      const { key, rec } = ensureCurrentEvalRecord();
+      if (fieldType === 'score') {
+        const max = Number(el.max);
+        let v = Number(el.value);
+        if (Number.isNaN(v)) v = 0;
+        if (v > max) { v = max; el.value = max; }
+        if (v < 0) { v = 0; el.value = 0; }
+        rec.scores[cid] = v;
+      } else if (fieldType === 'link') {
+        rec.links[cid] = el.value.trim();
+      } else if (fieldType === 'note') {
+        rec.note = el.value.trim();
+      }
+      const nowMs = Date.now();
+      const nowStr = new Date(nowMs).toLocaleString('vi-VN');
+      rec.updatedAt = nowStr;
+      rec.updatedAtMs = nowMs;
+      rec.savedDraftAt = nowStr;
+      if (!rec.status || rec.status === 'Chưa nộp') {
+        rec.status = 'Lưu nháp';
+      }
+      // Lưu ngay lập tức vào localStorage
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const label = fieldType === 'note' ? 'nhận xét chung' : `tiêu chí ${cid}`;
+      setAutoSaveStatus(`💾 Đã tự lưu ${label} lúc ${new Date(nowMs).toLocaleTimeString('vi-VN')}`);
+
+      // Đồng bộ nền lên Google Sheets (debounce 800ms để không nghẽn mạng khi gõ nhanh)
+      if (_cloudAutoSaveTimer) clearTimeout(_cloudAutoSaveTimer);
+      _cloudAutoSaveTimer = setTimeout(() => {
+        pushToCloud('upsert_eval', { key, record: state.evaluations[key] });
+        setAutoSaveStatus(`☁️ Đã lưu & đồng bộ ${label} lúc ${new Date().toLocaleTimeString('vi-VN')}`);
+      }, 800);
+    }
+
+    function scheduleAutoSaveCriterion(cid, fieldType, el) {
+      if (!currentUser) return;
+      // Lưu ngay vào localStorage không chờ
+      const { key, rec } = ensureCurrentEvalRecord();
+      if (fieldType === 'score') {
+        const max = Number(el.max);
+        let v = Number(el.value);
+        if (Number.isNaN(v)) v = 0;
+        if (v > max) v = max;
+        if (v < 0) v = 0;
+        rec.scores[cid] = v;
+      } else if (fieldType === 'link') {
+        rec.links[cid] = el.value.trim();
+      } else if (fieldType === 'note') {
+        rec.note = el.value.trim();
+      }
+      const nowMs = Date.now();
+      rec.updatedAt = new Date(nowMs).toLocaleString('vi-VN');
+      rec.updatedAtMs = nowMs;
+      if (!rec.status || rec.status === 'Chưa nộp') {
+        rec.status = 'Lưu nháp';
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setAutoSaveStatus('⏳ Đang lưu thay đổi...');
+      if (_autoSaveTimer) clearTimeout(_autoSaveTimer);
+      _autoSaveTimer = setTimeout(() => {
+        autoSaveCriterionNow(cid, fieldType, el);
+      }, 500);
     }
 
     function submitSelfEvaluation() {
@@ -4512,15 +4645,18 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       const revCount = (Number(old.revisionCount) || 0) + (wasSubmitted ? 1 : 0);
       state.evaluations[payload.key] = {
         ...old,
-        scores: payload.scores,
-        links: payload.links,
-        note: payload.note,
+        scores: { ...(old.scores || {}), ...payload.scores },
+        links: { ...(old.links || {}), ...payload.links },
+        note: payload.note || old.note || '',
         updatedAt: payload.updatedAt,
+        updatedAtMs: payload.updatedAtMs,
         submittedAt: payload.updatedAt,
         revisionCount: revCount,
         status: wasSubmitted ? 'Chờ duyệt lại' : 'Chờ duyệt'
       };
-      saveState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      pushToCloud('upsert_eval', { key: payload.key, record: state.evaluations[payload.key] });
+      pushToCloud('state', state);
       renderAll();
       const periodText = document.getElementById('periodSelect').selectedOptions[0].text;
       showToast(wasSubmitted
@@ -4844,10 +4980,15 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
         if (old.status !== 'Đã chốt') old.status = 'Tổ đã duyệt';
       }
       old.reviewComment = document.getElementById('modalComment').value.trim();
-      old.reviewUpdatedAt = new Date().toLocaleString('vi-VN');
+      const reviewNowMs = Date.now();
+      old.reviewUpdatedAt = new Date(reviewNowMs).toLocaleString('vi-VN');
+      old.reviewUpdatedAtMs = reviewNowMs;
+      old.updatedAtMs = reviewNowMs;
       old.reviewRevisionCount = (Number(old.reviewRevisionCount) || 0) + 1;
       state.evaluations[key] = old;
-      saveState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      pushToCloud('upsert_eval', { key, record: state.evaluations[key] });
+      pushToCloud('state', state);
       closeModal();
       renderAll();
       showToast('Đã lưu điểm duyệt thành công!');
