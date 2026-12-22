@@ -4050,14 +4050,21 @@ const DEPTS = ['BGH', 'Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4', 'Tổ 5', 'Tổ V�
     }
 
     function sumObj(obj, user = null) {
-      if (!obj) return null;
+      if (!obj || typeof obj !== 'object') return null;
       const list = user ? getCriteriaForUser(user) : (typeof CRITERIA_BY_GROUP !== 'undefined' ? (CRITERIA_BY_GROUP.GV_VAN_HOA || []) : []);
-      const keys = new Set(list.map(c => c.id));
+      const maxById = new Map((list || []).map(c => [c.id, Number(c.max)]));
       let total = 0;
       for (const [k, v] of Object.entries(obj)) {
-        if (keys.has(k)) total += (Number(v) || 0);
+        const num = Number(v);
+        if (Number.isNaN(num)) continue;
+        const clamped = Math.max(0, num);
+        if (maxById.has(k) && !Number.isNaN(maxById.get(k)) && maxById.get(k) > 0) {
+          total += Math.min(clamped, maxById.get(k));
+        } else {
+          total += clamped;
+        }
       }
-      return total;
+      return Math.round(total * 100) / 100;
     }
 
     function getRank(score) {
@@ -4848,7 +4855,9 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       const existing = actAsBgh ? (rec.bghScores || rec.ttScores || rec.scores) : (rec.ttScores || rec.scores);
 
       document.getElementById('modalUserTitle').textContent = `${actAsBgh ? 'BGH đánh giá' : 'Tổ trưởng đánh giá'}: ${u.name} (${u.id})`;
-      document.getElementById('modalUserMeta').textContent = `${u.dept} • ${u.title} | Kỳ: ${currentPeriod}`;
+      const hasAnySec2Score = Object.keys(rec.scores || {}).some(k => /^[A-D][0-9]/i.test(k) || k.includes('_II_') || k.includes('II_'));
+      const sec2Warn = (!hasAnySec2Score && rec.scores && Object.keys(rec.scores).length > 0) ? ' • ⚠️ Thiếu điểm mục II (chưa tự chấm hoặc lệch mã)' : '';
+      document.getElementById('modalUserMeta').textContent = `${u.dept} • ${u.title} | Kỳ: ${currentPeriod}${sec2Warn}`;
       document.getElementById('modalComment').value = rec.reviewComment || '';
 
       const gKey = getCriteriaGroupKey(u);
@@ -4896,10 +4905,15 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
         }
         if (r.scoreable) {
           const cObj = targetCriteria[critIdx++] || {};
+          const candidateIds = [r.id, cObj.id, r.stt, `ROW_${critIdx}`].filter(Boolean);
           const cid = r.id || cObj.id || r.stt;
-          const link = rec.links && rec.links[cid];
-          const selfVal = rec.scores && rec.scores[cid] !== undefined ? Number(rec.scores[cid]) : 0;
-          const hasSelf = rec.scores && rec.scores[cid] !== undefined;
+          const scoresObj = rec.scores || {};
+          const linksObj = rec.links || {};
+          let matchedKey = candidateIds.find(k => scoresObj[k] !== undefined);
+          if (!matchedKey && cObj.id && scoresObj[cObj.id] !== undefined) matchedKey = cObj.id;
+          const link = candidateIds.map(k => linksObj[k]).find(v => v !== undefined && v !== '') || linksObj[cid];
+          const hasSelf = matchedKey !== undefined;
+          const selfVal = hasSelf ? Number(scoresObj[matchedKey]) : 0;
           const revVal = existing && existing[cid] !== undefined ? Number(existing[cid]) : (hasSelf ? selfVal : 0);
           return `
             <tr>
@@ -5052,7 +5066,7 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       const headers = ['STT', 'Ma NV', 'Ho va ten', 'Nam sinh', 'To', 'Ghi chu', 'Ky danh gia', 'Diem tu cham', 'Diem chot', 'Xep loai'];
       const rows = REAL_STAFF.map(u => {
         const rec = state.evaluations[getEvalKey(u.id)];
-        const selfT = rec ? sumObj(rec.scores) : '';
+        const selfT = rec ? sumObj(rec.scores, u) : '';
         const finalT = rec && (rec.bghScores || rec.ttScores) ? sumObj(rec.bghScores || rec.ttScores, u) : selfT;
         const rank = getRank(finalT === '' ? null : finalT).label;
         return [u.stt, u.id, u.name, u.dob, u.dept, u.title, currentPeriod, selfT, finalT, rank]
