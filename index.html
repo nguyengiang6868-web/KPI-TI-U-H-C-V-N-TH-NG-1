@@ -116,6 +116,7 @@
 
     .th-subhint { display: block; font-size: 10px; font-weight: 400; color: var(--muted); margin-top: 2px; line-height: 1.25; }
   </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
 </head>
 <body>
 
@@ -4813,9 +4814,9 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
 
       document.getElementById('reviewTableBody').innerHTML = rows.map(u => {
         const rec = state.evaluations[getEvalKey(u.id)];
-        const selfT = rec ? sumObj(rec.scores) : '-';
-        const ttT = rec && rec.ttScores ? sumObj(rec.ttScores) : '-';
-        const bghT = rec && rec.bghScores ? sumObj(rec.bghScores) : '-';
+        const selfT = rec ? sumObj(rec.scores, u) : '-';
+        const ttT = rec && rec.ttScores ? sumObj(rec.ttScores, u) : '-';
+        const bghT = rec && rec.bghScores ? sumObj(rec.bghScores, u) : '-';
         const st = rec ? rec.status : 'Chưa nộp';
         return `
           <tr>
