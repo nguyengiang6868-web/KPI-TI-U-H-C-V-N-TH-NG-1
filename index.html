@@ -4846,6 +4846,14 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
       return Boolean(u && (u.role === 'ADMIN' || u.id === 'nv048'));
     }
     window.isAdminUser = isAdminUser;
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
     function openReviewModal(uid) {
       reviewingUserId = uid;
       const u = REAL_STAFF.find(s => s.id === uid);
@@ -4921,7 +4929,7 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
               <td>${r.name}</td>
               <td style="text-align:center;">${r.max}</td>
               <td style="text-align:center;" class="modal-self-cell" data-sec="${curSection}" data-val="${hasSelf ? selfVal : 0}">${hasSelf ? selfVal : '-'}</td>
-              <td style="font-size:12px;">${link ? `<a href="${link}" target="_blank" style="color:var(--primary);">Mở minh chứng ↗</a>` : '<span style="color:var(--muted);">Không có</span>'}</td>
+              <td style="font-size:12px;word-break:break-word;white-space:pre-line;">${link ? escapeHtml(link) : '<span style="color:var(--muted);">Không có</span>'}</td>
               <td style="text-align:center;">
                 <input type="number" class="input-score modal-score-input" data-id="${cid}" data-sec="${curSection}" min="0" max="${r.max}" value="${revVal}" oninput="updateModalTotals()" />
               </td>
