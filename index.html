@@ -1178,13 +1178,16 @@
       document.getElementById('peerSelectedCount').textContent = count;
       document.getElementById('peerSelectedCountBottom').textContent = count;
     }
-    function onPeerDraftChange(else if (field === 'score') peerDrafts[uid].score = Math.min(100, Math.max(0, Number(value) || 0));) {
-      if (!peerDrafts[uid]) peerDrafts[uid] = { checked: false, score: 90, comment: '' };
-      if (field === 'checked') peerDrafts[uid].checked = Boolean(value);
-      else if (field === 'score') peerDrafts[uid].score = Math.min(100, Math.max(0, Number(value) || [uid].score = Math.min(100, Math.max(0, Number(value) || 0));
-      else if (field === 'comment') { peerDrafts[uid].comment = value; if (value.trim()) peerDrafts[uid].checked = true; }
-      updatePeerSelectedCount();
-    }
+   function onPeerDraftChange(uid, field, value) {
+  if (!peerDrafts[uid]) peerDrafts[uid] = { checked: false, score: 90, comment: '' };
+  if (field === 'checked') peerDrafts[uid].checked = Boolean(value);
+  else if (field === 'score') peerDrafts[uid].score = Math.min(100, Math.max(0, Number(value) || 0));
+  else if (field === 'comment') {
+    peerDrafts[uid].comment = value;
+    if (value.trim()) peerDrafts[uid].checked = true;
+  }
+  updatePeerSelectedCount();
+}
     function toggleSelectAllPeer(checked) {
       REAL_STAFF.filter(s => s.id !== currentUser.id).forEach(p => {
         if (!peerDrafts[p.id]) peerDrafts[p.id] = { checked: false, score: 90, comment: '' };
