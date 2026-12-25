@@ -4128,7 +4128,16 @@ const DEPTS = ['BGH', 'Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4', 'Tổ 5', 'Tổ V�
       return { found: false, value: 0 };
     }
 
-    function resolveScoreValue(obj, candidates, fallback = 0) {
+    function resolveLinkValue(obj, candidates, fallback = '') {
+  if (!obj || typeof obj !== 'object') return fallback;
+  for (const k of candidates) {
+    if (k && Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== undefined && obj[k] !== null) {
+      const val = String(obj[k]).trim();
+      if (val !== '') return val;
+    }
+  }
+  return fallback;
+}function resolveScoreValue(obj, candidates, fallback = 0) {
       if (!obj || typeof obj !== 'object') return fallback;
       for (const k of candidates) {
         if (k && Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== undefined && obj[k] !== '') {
