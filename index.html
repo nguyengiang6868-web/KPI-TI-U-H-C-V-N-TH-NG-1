@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phần mềm Đánh giá & Xếp loại Viên chức trường Tiểu học Vạn Thắng</title>
+  <title>Phần mềm Đánh giá & Xếp loại Viên chức trường Tiểu học Vạn Thắng (v10)</title>
   <style>
     :root {
       --primary: #1d4ed8;
@@ -4968,7 +4968,7 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
     document.getElementById('reviewDeptFilter').addEventListener('change', renderReviewTab);
 
     function renderReviewTab() {
-      if (currentUser && currentUser.id === 'nv075') return;
+      // Allow nv075 to render review tab normally
       const q = document.getElementById('reviewSearch').value.toLowerCase();
       const dept = currentUser.role === 'TT' ? currentUser.dept : document.getElementById('reviewDeptFilter').value;
       const isBghTab = window.currentReviewMode === 'review-bgh';
@@ -4976,13 +4976,20 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
         ? 'BGH đánh giá toàn trường (' + REAL_STAFF.length + ' nhân sự)'
         : ('Tổ trưởng đánh giá • ' + (currentUser.role === 'TT' ? currentUser.dept : 'Tất cả các tổ'));
 
-      const normDept = (d) => (d || '').toString().trim().toLowerCase().replace(/^tổ\s+/, '');
+      const normDept = (d) => (d || '').toString().trim().toLowerCase().replace(/^tổ\s+/, '').replace(/^vp$/, 'văn phòng');
       const targetDept = normDept(dept);
-      const rows = REAL_STAFF.filter(s => {
+      let rows = REAL_STAFF.filter(s => {
         if (targetDept && normDept(s.dept) !== targetDept) return false;
         if (q && !s.name.toLowerCase().includes(q) && !s.id.toLowerCase().includes(q)) return false;
         return true;
       });
+      // Safety fallback: if TT of Tổ Văn phòng has <= 1 row due to stale staffList cache, restore nv075..nv080 from DEFAULT_STAFF
+      if (targetDept === 'văn phòng' && rows.length <= 1 && typeof DEFAULT_STAFF !== 'undefined') {
+        const vpDefaults = DEFAULT_STAFF.filter(s => (s.dept || '').toLowerCase().includes('văn phòng'));
+        if (vpDefaults.length > rows.length) {
+          rows = vpDefaults.filter(s => !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+        }
+      }
 
       const submittedCount = rows.filter(u => {
         const r = state.evaluations[getEvalKey(u.id)];
