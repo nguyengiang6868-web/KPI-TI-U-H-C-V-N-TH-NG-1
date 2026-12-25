@@ -5184,6 +5184,7 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
         if (old.status !== 'Đã chốt') old.status = 'Tổ đã duyệt';
       }
       // Keep status & review timestamps consistent across cloud sync
+      const reviewNowMs = Date.now();
       old.statusUpdatedAtMs = reviewNowMs;
       if (!old.scores || Object.keys(old.scores).length === 0) {
         old.scores = { ...normNewScores };
@@ -5191,7 +5192,6 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
         old.scores = normalizeScoresObj(old.scores, targetStaff);
       }
       old.reviewComment = document.getElementById('modalComment').value.trim();
-      const reviewNowMs = Date.now();
       old.reviewUpdatedAt = new Date(reviewNowMs).toLocaleString('vi-VN');
       old.reviewUpdatedAtMs = reviewNowMs;
       old.updatedAtMs = reviewNowMs;
