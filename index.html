@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phần mềm Đánh giá & Xếp loại Viên chức trường Tiểu học Vạn Thắng (v10)</title>
+  <title>Phần mềm Đánh giá & Xếp loại Viên chức trường Tiểu học Vạn Thắng (v12)</title>
   <style>
     :root {
       --primary: #1d4ed8;
@@ -4129,15 +4129,16 @@ const DEPTS = ['BGH', 'Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4', 'Tổ 5', 'Tổ V�
     }
 
     function resolveLinkValue(obj, candidates, fallback = '') {
-  if (!obj || typeof obj !== 'object') return fallback;
-  for (const k of candidates) {
-    if (k && Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== undefined && obj[k] !== null) {
-      const val = String(obj[k]).trim();
-      if (val !== '') return val;
+      if (!obj || typeof obj !== 'object') return fallback;
+      for (const k of candidates) {
+        if (k && Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== undefined && obj[k] !== null) {
+          const val = String(obj[k]).trim();
+          if (val !== '') return val;
+        }
+      }
+      return fallback;
     }
-  }
-  return fallback;
-}
+
     function resolveScoreValue(obj, candidates, fallback = 0) {
       if (!obj || typeof obj !== 'object') return fallback;
       for (const k of candidates) {
@@ -4589,7 +4590,7 @@ if (superBtn) superBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN');
         const aliases = [r.id, r.stt, `ROW_${rowSeq}`, cid].filter(Boolean);
         const listId = `ev-list-${cid.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
         const suggestions = getEvidenceSuggestions(currentUser, cid);
-        const rawLink = resolveScoreValue(rec.links, aliases, '');
+        const rawLink = resolveLinkValue(rec.links, aliases, '');
         const safeVal = String(rawLink || '').replace(/"/g, '&quot;');
         const opts = suggestions.map(s => `<option value="${String(s).replace(/"/g, '&quot;')}"></option>`).join('');
         const maxVal = Number(r.max) || 0;
